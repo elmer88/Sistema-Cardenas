@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Importaciones Cárdenas</title>
+
+<!-- ====================================== -->
+<!-- 01. CONFIGURACION SUPABASE              -->
+<!-- ====================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+ 
+// PEGAR ACÁ EL URL DE SUPABASE
+const SUPABASE_URL = "https://ozopzkcnnuutazytjhmo.supabase.co";
+
+// PEGAR ACÁ EL KEY PUBLICO DE SUPABASE
+const SUPABASE_KEY = "sb_publishable_7xFDfLCvu3xH3rEc6-w2gw_7nXBKAQz";
+
+// INICIALIZACION DE SUPABASE
+let supabaseClient = null;
+
+if (
+    SUPABASE_URL !== "PEGAR_ACA_EL_URL" &&
+    SUPABASE_KEY !== "PEGAR_ACA_EL_KEY" &&
+    window.supabase
+) {
+    try {
+        supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+    } catch(error) {
+        console.error("Error Supabase:", error);
+    }
+}
+</script>
+
+<style>
+
+/* ====================================== */
+/* 02. CONFIGURACION DE COLORES Y DISEÑO   */
+/* ====================================== */
+
+:root {
+    --bg:#0f172a;
+    --panel:#1e293b;
+    --blue:#38bdf8;
+    --green:#34d399;
+    --muted:#94a3b8;
+    --line:#334155;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:#f8fafc;
+    font:15px Arial,sans-serif;
+}
+
+h1,h2,h3,p {
+    margin:0 0 14px;
+}
+
+h1 {
+    color:var(--blue);
+}
+
+button,input {
+    font:inherit;
+    border-radius:8px;
+    padding:12px;
+}
+
+button {
+    border:0;
+    background:#0284c7;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover {
+    filter:brightness(1.15);
+}
+
+input {
+    background:#0f172a;
+    border:1px solid #475569;
+    color:white;
+    width:100%;
+    margin:5px 0;
+}
+
+button.red {
+    background:#b91c1c;
+}
+
+button.green {
+    background:#047857;
+}
+
+.hidden,[hidden] {
+    display:none!important;
+}
+
+/* DISEÑO DEL INICIO DE SESION */
+
+#login {
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:20px;
+}
+
+.panel,.metric {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+}
+
+.login-box {
+    width:min(100%,390px);
+}
+
+.login-box button {
+    width:100%;
+    margin-top:12px;
+}
+
+/* DISEÑO DEL MENU PRINCIPAL */
+
+#app {
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:230px 1fr;
+}
+
+aside {
+    background:#111c30;
+    padding:22px 15px;
+    border-right:1px solid var(--line);
+}
+
+.brand {
+    font-size:20px;
+    font-weight:bold;
+    color:var(--blue);
+    margin-bottom:30px;
+}
+
+nav {
+    display:grid;
+    gap:8px;
+}
+
+nav button {
+    text-align:left;
+    background:transparent;
+    color:#cbd5e1;
+}
+
+nav button.active,
+nav button:hover {
+    background:#1e3a55;
+    color:var(--blue);
+}
+
+main {
+    min-width:0;
+    padding:24px;
+}
+
+header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+}
+
+small,.muted {
+    color:var(--muted);
+}
+
+/* DISEÑO DE INDICADORES */
+
+.metrics {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.metric strong {
+    display:block;
+    font-size:26px;
+    margin-top:12px;
+    color:var(--blue);
+}
+
+.metric:first-child strong {
+    color:var(--green);
+}
+
+.metric:last-child strong {
+    color:#fbbf24;
+}
+
+.quick,.layout {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.quick button {
+    padding:25px;
+    text-align:left;
+    background:#26364a;
+}
+
+/* DISEÑO DE PRODUCTOS */
+
+.products {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+    gap:10px;
+    margin-top:12px;
+}
+
+.product {
+    background:#334155;
+    text-align:left;
+    color:white;
+    min-height:105px;
+}
+
+.product span {
+    display:block;
+    margin-top:8px;
+    color:var(--green);
+}
+
+.product small {
+    display:block;
+    margin-top:6px;
+}
+
+/* DISEÑO DE TABLAS */
+
+.table-wrap {
+    overflow-x:auto;
+}
+
+table {
+    border-collapse:collapse;
+    width:100%;
+    font-size:14px;
+}
+
+td,th {
+    padding:10px 6px;
+    border-bottom:1px solid #475569;
+    text-align:left;
+}
+
+td button {
+    padding:7px;
+    margin:2px;
+}
+
+.total {
+    text-align:right;
+    color:var(--green);
+    font-size:24px;
+    font-weight:bold;
+    margin:20px 0;
+}
+
+.actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.low {
+    color:#fbbf24;
+}
+
+.sale {
+    padding:15px 0;
+    border-bottom:1px solid var(--line);
+}
+
+.customer-box {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    margin:14px 0;
+}
+
+.customer-box h3 { margin-bottom:8px; }
+.customer-box small { display:block; line-height:1.45; }
+#salesScanMessage, #inventoryScanMessage { margin:4px 0 12px; }
+
+#receipt {
+    display:none;
+}
+
+/* CONFIGURACION PARA CELULAR */
+
+@media(max-width:900px) {
+    .metrics {
+        grid-template-columns:repeat(2,1fr);
+    }
+    .layout {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:650px) {
+    #app {
+        grid-template-columns:1fr;
+    }
+    aside {
+        padding:12px;
+    }
+    .brand {
+        margin-bottom:10px;
+    }
+    nav {
+        grid-template-columns:repeat(2,1fr);
+    }
+    main {
+        padding:14px;
+    }
+    .metric {
+        padding:14px;
+    }
+    .metric strong {
+        font-size:20px;
+    }
+}
+
+/* CONFIGURACION DE IMPRESION */
+
+@media print {
+    body {
+        background:white;
+        color:black;
+    }
+    #app,#login {
+        display:none!important;
+    }
+    #receipt {
+        display:block!important;
+        max-width:80mm;
+        margin:auto;
+    }
+    #receipt table td,
+    #receipt table th {
+        border-bottom:1px solid #aaa;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ====================================== -->
+<!-- 04. PANTALLA DE INICIO DE SESION        -->
+<!-- ====================================== -->
+
+<section id="login">
+<div class="panel login-box">
+
+<h1>Importaciones Cárdenas</h1>
+<p class="muted">Sistema de gestión comercial</p>
+<h2>Iniciar sesión</h2>
+
+<form id="loginForm">
+<input id="username" placeholder="Usuario" required>
+<input id="password" type="password" placeholder="Contraseña" required>
+<button>INGRESAR</button>
+</form>
+
+<p id="loginError" style="color:#f87171"></p>
+
+</div>
+</section>
+
+<!-- ====================================== -->
+<!-- 05. CONFIGURACION DEL MENU PRINCIPAL   -->
+<!-- ====================================== -->
+
+<div id="app" hidden>
+
+<aside>
+
+<div class="brand">
+▣ IMPORTACIONES<br>CÁRDENAS
+</div>
+
+<nav>
+<button data-page="home">⌂ Inicio</button>
+<button data-page="pos">＋ Nueva venta</button>
+<button data-page="inventoryPage">▦ Inventario</button>
+<button data-page="historyPage">▤ Historial y reportes</button>
+</nav>
+
+</aside>
+
+<main>
+
+<header>
+<div>
+<h1 id="pageTitle">Panel principal</h1>
+<small id="currentUser">Importaciones Cárdenas</small>
+</div>
+
+<button class="red" onclick="logout()">Cerrar sesión</button>
+</header>
+
+<!-- ====================================== -->
+<!-- 06. CONFIGURACION DEL PANEL PRINCIPAL  -->
+<!-- ====================================== -->
+
+<section id="home" class="page">
+
+<div class="metrics">
+
+<div class="metric">
+Ventas del día
+<strong id="todayMoney">S/ 0.00</strong>
+</div>
+
+<div class="metric">
+Productos
+<strong id="productCount">0</strong>
+</div>
+
+<div class="metric">
+Ventas realizadas hoy
+<strong id="todayCount">0</strong>
+</div>
+
+<div class="metric">
+Stock bajo (≤ 5)
+<strong id="lowCount">0</strong>
+</div>
+
+</div>
+
+<div class="panel">
+<h2>Accesos principales</h2>
+
+<div class="quick">
+<button onclick="showPage('pos')">🛒 Nueva venta</button>
+<button onclick="showPage('inventoryPage')">📦 Inventario</button>
+<button onclick="showPage('historyPage')">📊 Reportes de ventas</button>
+</div>
+</div>
+
+</section>
+
+<!-- ====================================== -->
+<!-- 07. CONFIGURACION DE VENTAS Y CARRITO  -->
+<!-- ====================================== -->
+
+<section id="pos" class="page" hidden>
+
+<div class="layout">
+
+<div class="panel">
+<h2>Buscar productos</h2>
+
+<label for="salesBarcode">Escanear código de barras para vender</label>
+<input id="salesBarcode" inputmode="numeric" autocomplete="off"
+placeholder="Escanea aquí y presiona Enter"
+aria-label="Código de barras para venta">
+<p id="salesScanMessage" class="muted" role="status">El producto reconocido se agregará automáticamente al carrito. El lector debe funcionar como teclado y enviar Enter al terminar.</p>
+
+<input id="search"
+placeholder="Buscar por nombre o código"
+oninput="renderProducts()">
+
+<div id="products" class="products"></div>
+</div>
+
+<div class="panel">
+<h2>Carrito de venta</h2>
+
+<div class="customer-box">
+<h3>Datos del cliente (opcionales)</h3>
+<label for="customerDni">DNI (8 dígitos)</label>
+<input id="customerDni" inputmode="numeric" maxlength="8" placeholder="DNI del cliente">
+<label for="customerName">Nombre y apellidos</label>
+<input id="customerName" maxlength="150" placeholder="Nombre completo del cliente">
+<small>Si el cliente no desea dar sus datos, deja ambos campos vacíos. La consulta automática del nombre por DNI requiere conectar una API autorizada; por ahora puedes escribir el nombre manualmente.</small>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Producto</th>
+<th>Cant.</th>
+<th>Subtotal</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="cart"></tbody>
+</table>
+</div>
+
+<p class="total">
+Total: S/ <span id="total">0.00</span>
+</p>
+
+<div class="actions">
+<button class="green" onclick="finishSale()">
+COBRAR E IMPRIMIR
+</button>
+<button onclick="clearCart()">Vaciar carrito</button>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- ====================================== -->
+<!-- 08. CONFIGURACION DE INVENTARIO        -->
+<!-- ====================================== -->
+
+<section id="inventoryPage" class="page" hidden>
+
+<div class="panel">
+<h2>Registrar producto / Ingresar mercadería</h2>
+
+<label for="inventoryBarcode">Escanear código para buscar o registrar</label>
+<input id="inventoryBarcode" inputmode="numeric" autocomplete="off"
+placeholder="Escanea el código y presiona Enter">
+<p id="inventoryScanMessage" class="muted" role="status">Si el producto existe, completaremos sus datos. Si es nuevo, ingresa su información.</p>
+
+<form id="productForm">
+
+<div class="layout">
+
+<div>
+<input id="pname" placeholder="Nombre" required>
+<input id="pcode" placeholder="Código" required>
+<input id="pcategory" placeholder="Categoría">
+</div>
+
+<div>
+<input id="pprice" type="number"
+min="0" step="0.01"
+placeholder="Precio S/" required>
+
+<input id="pstock" type="number"
+min="0" step="1"
+placeholder="Cantidad que ingresa" required>
+</div>
+
+</div>
+
+<button>Guardar producto</button>
+</form>
+</div>
+
+<div class="panel" style="margin-top:15px">
+<h2>Control de inventario</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Producto</th>
+<th>Código</th>
+<th>Categoría</th>
+<th>Precio</th>
+<th>Stock</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody id="inventory"></tbody>
+</table>
+</div>
+</div>
+
+</section>
+
+<!-- ====================================== -->
+<!-- 09. CONFIGURACION DE REPORTES          -->
+<!-- ====================================== -->
+
+<section id="historyPage" class="page" hidden>
+
+<div class="panel">
+<h2>Historial de ventas</h2>
+<p id="allMoney"></p>
+
+<button onclick="renderHistory()">
+Actualizar historial
+</button>
+
+<div id="history"></div>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<section id="receipt"></section>
+
+<script>
+
+// ======================================
+// 10. CONFIGURACION DE USUARIO Y CONTRASEÑA
+// ======================================
+
+const USUARIO = "elmer";
+const CONTRASENA = "123";
+
+const MONEDA = "S/ ";
+const STOCK_MINIMO = 5;
+
+// ======================================
+// 11. CONFIGURACION DE ALMACENAMIENTO
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+const money = n => MONEDA + Number(n).toFixed(2);
+
+let products = [];
+let sales = [];
+let cart = [];
+
+try {
+    products = JSON.parse(localStorage.getItem('ic_products') || '[]');
+    sales = JSON.parse(localStorage.getItem('ic_sales') || '[]');
+
+    if (!Array.isArray(products) || !Array.isArray(sales)) {
+        throw Error("Datos inválidos");
+    }
+} catch(e) {
+    alert("No se pudieron leer los datos existentes.");
+    throw e;
+}
+
+function saveData() {
+    localStorage.setItem('ic_products', JSON.stringify(products));
+    localStorage.setItem('ic_sales', JSON.stringify(sales));
+}
+
+// ======================================
+// 12. FUNCIONES GENERALES
+// ======================================
+
+function el(tag,value) {
+    const e = document.createElement(tag);
+    if(value !== undefined) e.textContent = value;
+    return e;
+}
+
+function btn(label,fn,cls='') {
+    const b = el('button',label);
+    b.type = 'button';
+    b.className = cls;
+    b.onclick = fn;
+    return b;
+}
+
+function cells(row,values) {
+    values.forEach(v => row.append(el('td',v)));
+}
+
+// ======================================
+// 13. CONFIGURACION DE INICIO DE SESION
+// CONEXION CON SUPABASE
+// ======================================
+
+$('username').placeholder = 'Correo electrónico';
+$('username').type = 'email';
+
+$('loginForm').onsubmit = async e => {
+    e.preventDefault();
+
+    const correo = $('username').value.trim();
+    const clave = $('password').value;
+
+    $('loginError').textContent = '';
+
+    if (!supabaseClient) {
+        $('loginError').textContent =
+            'Supabase no está configurado correctamente.';
+        return;
+    }
+
+    try {
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email: correo,
+                password: clave
+            });
+
+        if (error) {
+            $('loginError').textContent =
+                'Error de acceso: ' + error.message;
+            return;
+        }
+
+        $('login').hidden = true;
+        $('app').hidden = false;
+
+        $('currentUser').textContent =
+            'Importaciones Cárdenas · ' + data.user.email;
+
+        showPage('home');
+         await loadProductsFromSupabase();
+
+    } catch (error) {
+        $('loginError').textContent =
+            'Error de conexión con Supabase.';
+    }
+};
+
+// ======================================
+// CERRAR SESION
+// ======================================
+
+async function logout() {
+    if (supabaseClient) {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+            alert('No se pudo cerrar la sesión: ' + error.message);
+            return;
+        }
+    }
+    cart = [];
+    $('app').hidden = true;
+    $('login').hidden = false;
+    $('loginForm').reset();
+    $('loginError').textContent = '';
+}
+
+// ======================================
+// 14. CONFIGURACION DE NAVEGACION
+// ======================================
+
+function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== id);
+
+    document.querySelectorAll('nav button').forEach(b => {
+        b.classList.toggle('active', b.dataset.page === id);
+    });
+
+    $('pageTitle').textContent = ({
+        home:'Panel principal',
+        pos:'Punto de venta',
+        inventoryPage:'Inventario',
+        historyPage:'Historial y reportes'
+    })[id];
+
+    renderAll();
+    // Dejar listo el campo del lector al entrar a cada módulo.
+    if (id === 'pos') $('salesBarcode').focus();
+    if (id === 'inventoryPage') $('inventoryBarcode').focus();
+}
+
+document.querySelectorAll('nav button').forEach(
+    b => b.onclick = () => showPage(b.dataset.page)
+);
+
+// ======================================
+// 15. CONFIGURACION DE PRODUCTOS
+// CONEXION CON SUPABASE
+// ======================================
+
+// CARGAR PRODUCTOS DESDE SUPABASE
+
+async function loadProductsFromSupabase() {
+
+    if (!supabaseClient) {
+        alert('No hay conexión con Supabase.');
+        return;
+    }
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from('PRODUCTOS')
+            .select('id, NOMBRE, CATEGORIA, CODIGO, PRECIO, CANTIDAD, STOCK')
+            .order('id', { ascending: true });
+
+        if (error) throw error;
+
+        products = data.map(p => ({
+            id: p.id,
+            name: p.NOMBRE || '',
+            category: p.CATEGORIA || '',
+            code: p.CODIGO || '',
+            price: Number(p.PRECIO) || 0,
+            quantity: Number(p.CANTIDAD) || 0,
+            stock: Number(p.STOCK) || 0
+        }));
+
+        renderAll();
+
+    } catch(error) {
+
+        console.error('Error cargando productos:', error);
+
+        alert('No se pudieron cargar los productos: ' + error.message);
+    }
+}
+
+// REGISTRO DE PRODUCTOS E INGRESO DE MERCADERIA EN SUPABASE
+let editingExistingProductId = null;
+
+async function findInventoryProductByCode(code) {
+    const cleanCode = String(code || '').trim();
+    if (!cleanCode) return null;
+    const { data, error } = await supabaseClient
+        .from('PRODUCTOS')
+        .select('id, NOMBRE, CATEGORIA, CODIGO, PRECIO, CANTIDAD, STOCK')
+        .eq('CODIGO', cleanCode)
+        .maybeSingle();
+    if (error) throw error;
+    return data;
+}
+
+async function handleInventoryBarcode() {
+    const code = $('inventoryBarcode').value.trim();
+    if (!code) return;
+    if (!supabaseClient) return alert('No hay conexión con Supabase.');
+    try {
+        const p = await findInventoryProductByCode(code);
+        if (p) {
+            editingExistingProductId = p.id;
+            $('pname').value = p.NOMBRE || '';
+            $('pcode').value = p.CODIGO || code;
+            $('pcategory').value = p.CATEGORIA || '';
+            $('pprice').value = Number(p.PRECIO) || 0;
+            $('pstock').value = '';
+            $('inventoryScanMessage').textContent =
+                'Producto existente: ' + p.NOMBRE + '. Ingresa cuántas unidades llegaron; se sumarán al stock anterior.';
+            $('pstock').focus();
+        } else {
+            editingExistingProductId = null;
+            $('productForm').reset();
+            $('pcode').value = code;
+            $('inventoryScanMessage').textContent =
+                'Producto no registrado. Completa nombre, categoría, precio y cantidad recibida.';
+            $('pname').focus();
+        }
+    } catch (error) {
+        alert('No se pudo consultar el código: ' + error.message);
+    } finally {
+        $('inventoryBarcode').value = '';
+    }
+}
+
+$('inventoryBarcode').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); handleInventoryBarcode(); }
+});
+
+$('productForm').onsubmit = async e => {
+    e.preventDefault();
+    if (!supabaseClient) return alert('No hay conexión con Supabase.');
+
+    const name = $('pname').value.trim();
+    const code = $('pcode').value.trim();
+    const category = $('pcategory').value.trim();
+    const price = Number($('pprice').value);
+    const incoming = Number($('pstock').value);
+
+    if (!name || !code || !Number.isFinite(price) || price < 0 ||
+        !Number.isInteger(incoming) || incoming <= 0) {
+        return alert('Completa nombre, código, precio válido y una cantidad recibida mayor que cero.');
+    }
+
+    const saveButton = $('productForm').querySelector('button[type="submit"], button:not([type])');
+    if (saveButton) saveButton.disabled = true;
+
+    try {
+        // Comprobar por código para evitar duplicados.
+        const existing = await findInventoryProductByCode(code);
+        if (existing) {
+            const { error } = await supabaseClient
+                .from('PRODUCTOS')
+                .update({
+                    NOMBRE: name,
+                    CATEGORIA: category || null,
+                    PRECIO: price,
+                    CANTIDAD: Number(existing.CANTIDAD || 0) + incoming,
+                    STOCK: Number(existing.STOCK || 0) + incoming
+                })
+                .eq('id', existing.id);
+            if (error) throw error;
+            alert('Producto existente actualizado. Se sumaron ' + incoming + ' unidades al stock.');
+        } else {
+            const { error } = await supabaseClient
+                .from('PRODUCTOS')
+                .insert({
+                    NOMBRE: name,
+                    CATEGORIA: category || null,
+                    CODIGO: code,
+                    PRECIO: price,
+                    CANTIDAD: incoming,
+                    STOCK: incoming
+                });
+            if (error) throw error;
+            alert('Producto nuevo registrado correctamente.');
+        }
+
+        editingExistingProductId = null;
+        $('productForm').reset();
+        $('inventoryScanMessage').textContent = 'Producto guardado correctamente.';
+        await loadProductsFromSupabase();
+    } catch (error) {
+        console.error('Error guardando producto:', error);
+        alert('No se pudo guardar el producto: ' + error.message);
+    } finally {
+        if (saveButton) saveButton.disabled = false;
+    }
+};
+
+// BUSCADOR DE PRODUCTOS
+
+function renderProducts() {
+
+    const q = $('search').value.trim().toLowerCase();
+
+    $('products').replaceChildren();
+
+    products.filter(p =>
+        [p.name, p.code, p.category]
+            .some(v => String(v || '').toLowerCase().includes(q))
+    ).forEach(p => {
+
+        const b = btn(
+            p.name,
+            () => addToCart(p.id),
+            'product'
+        );
+
+        b.append(
+            el('span', money(p.price)),
+            el('small', p.code + ' · Stock: ' + p.stock)
+        );
+
+        $('products').append(b);
+
+    });
+
+}
+
+// LECTOR DE CODIGOS PARA VENTAS (LECTOR TIPO TECLADO USB/BLUETOOTH)
+async function handleSalesBarcode() {
+    const code = $('salesBarcode').value.trim();
+    if (!code) return;
+    const p = products.find(x => String(x.code).trim() === code);
+    $('salesBarcode').value = '';
+    if (!p) {
+        $('salesScanMessage').textContent = 'ERROR: Este producto no está registrado en el inventario.';
+        alert('Producto no reconocido: este producto no está registrado en el inventario.');
+        $('salesBarcode').focus();
+        return;
+    }
+    const current = cart.find(x => x.id === p.id);
+    if (p.stock <= (current?.quantity || 0)) {
+        $('salesScanMessage').textContent = 'Stock insuficiente para ' + p.name + '.';
+        alert('Stock insuficiente: ' + p.name);
+        $('salesBarcode').focus();
+        return;
+    }
+    addToCart(p.id);
+    $('salesScanMessage').textContent = 'Producto reconocido: ' + p.name + '. Agregado al carrito correctamente.';
+    $('salesBarcode').focus();
+}
+
+$('salesBarcode').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); handleSalesBarcode(); }
+});
+
+// ======================================
+// 16. CONFIGURACION DEL CARRITO
+// ======================================
+
+function addToCart(id) {
+    const p = products.find(x => x.id === id);
+    const item = cart.find(x => x.id === id);
+
+    if(!p || p.stock <= (item?.quantity || 0)) {
+        return alert('Stock insuficiente.');
+    }
+
+    if(item) {
+        item.quantity++;
+    } else {
+        cart.push({id,quantity:1});
+    }
+
+    renderCart();
+}
+
+function clearCart() {
+    cart = [];
+    renderCart();
+}
+
+function renderCart() {
+    $('cart').replaceChildren();
+
+    let total = 0;
+
+    cart.forEach(item => {
+        const p = products.find(x => x.id === item.id);
+        if(!p) return;
+
+        const sub = p.price * item.quantity;
+        total += sub;
+
+        const tr = el('tr');
+        cells(tr,[p.name,item.quantity,money(sub)]);
+
+        const td = el('td');
+
+        td.append(
+            btn('+',() => addToCart(p.id)),
+            btn('−',() => {
+                if(--item.quantity === 0) {
+                    cart = cart.filter(x => x !== item);
+                }
+                renderCart();
+            }),
+            btn('×',() => {
+                cart = cart.filter(x => x !== item);
+                renderCart();
+            },'red')
+        );
+
+        tr.append(td);
+        $('cart').append(tr);
+    });
+
+    $('total').textContent = total.toFixed(2);
+}
+
+// ======================================
+ // 17. CONFIGURACION DE VENTAS
+ // CONEXION REAL CON SUPABASE
+ // ======================================
+
+async function finishSale() {
+
+    if (!supabaseClient) {
+        return alert('No hay conexión con Supabase.');
+    }
+
+    if (!cart.length) {
+        return alert('El carrito está vacío.');
+    }
+
+    // VERIFICAR STOCK DISPONIBLE
+
+    if (cart.some(i => {
+        const p = products.find(x => x.id === i.id);
+        return !p || p.stock < i.quantity;
+    })) {
+        return alert('Stock insuficiente.');
+    }
+
+    if (!confirm('¿Confirmas registrar la venta?')) {
+        return;
+    }
+
+    const boton = document.querySelector(
+        '#pos .green'
+    );
+
+    if (boton) boton.disabled = true;
+
+    try {
+
+        // PREPARAR PRODUCTOS DEL CARRITO
+
+        const detalles = cart.map(item => ({
+            id: item.id,
+            quantity: item.quantity
+        }));
+
+        // REGISTRAR VENTA Y DESCONTAR STOCK
+        // TODO SE EJECUTA EN SUPABASE
+
+        const { data, error } = await supabaseClient.rpc(
+            'registrar_venta',
+            {
+                p_detalles: detalles,
+                p_cliente_dni: $('customerDni').value.trim() || null,
+                p_cliente_nombre: $('customerName').value.trim() || null
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.id) {
+            throw new Error(
+                'Supabase no devolvió los datos de la venta.'
+            );
+        }
+
+        // ADAPTAR DATOS PARA EL TICKET
+
+        const venta = {
+            id: data.id,
+            date: data.fecha,
+            total: Number(data.total),
+            clienteDni: data.cliente_dni || $('customerDni').value.trim(),
+            clienteNombre: data.cliente_nombre || $('customerName').value.trim(),
+            details: (data.detalles || []).map(d => ({
+                name: d.name,
+                code: d.code,
+                price: Number(d.price),
+                quantity: Number(d.quantity),
+                subtotal: Number(d.subtotal)
+            }))
+        };
+
+        // VACIAR CARRITO
+
+        cart = [];
+        $('customerDni').value = '';
+        $('customerName').value = '';
+
+        // ACTUALIZAR PRODUCTOS DESDE SUPABASE
+
+        await loadProductsFromSupabase();
+
+        renderAll();
+
+        // IMPRIMIR TICKET
+
+        printSale(venta);
+
+        alert(
+            '¡Venta registrada correctamente en Supabase!'
+        );
+
+    } catch (error) {
+
+        console.error('Error registrando venta:', error);
+
+        alert(
+            'No se pudo registrar la venta: ' +
+            error.message
+        );
+
+    } finally {
+
+        if (boton) boton.disabled = false;
+
+    }
+}
+
+// ======================================
+// 18. CONFIGURACION DE INVENTARIO
+// ======================================
+
+function renderInventory() {
+    $('inventory').replaceChildren();
+
+    products.forEach(p => {
+        const tr = el('tr');
+
+        cells(tr,[
+            p.name,
+            p.code,
+            p.category || '',
+            money(p.price),
+            p.stock
+        ]);
+
+        if(p.stock <= STOCK_MINIMO) {
+            tr.lastChild.className = 'low';
+        }
+
+        const td = el('td');
+
+        td.append(
+            btn('Editar',() => {
+                const price = prompt('Nuevo precio:',p.price);
+                if(price === null) return;
+
+                const stock = prompt('Nuevo stock:',p.stock);
+                if(stock === null) return;
+
+                if(!price.trim() || !stock.trim() ||
+                   !Number.isFinite(+price) || +price < 0 ||
+                   !Number.isInteger(+stock) || +stock < 0) {
+                    return alert('Datos inválidos.');
+                }
+
+                p.price = +price;
+                p.stock = +stock;
+
+                saveData();
+                renderAll();
+            }),
+
+            btn('Eliminar',() => {
+                if(confirm('¿Eliminar '+p.name+'?')) {
+                    products = products.filter(x => x.id !== p.id);
+                    cart = cart.filter(x => x.id !== p.id);
+                    saveData();
+                    renderAll();
+                }
+            },'red')
+        );
+
+        tr.append(td);
+        $('inventory').append(tr);
+    });
+}
+
+// ======================================
+// 19. CONFIGURACION DE REPORTES
+// CONEXION CON SUPABASE
+// ======================================
+
+let consultaHistorial = 0;
+
+async function renderHistory() {
+
+    const consulta = ++consultaHistorial;
+
+    $('history').replaceChildren();
+
+    if ($('app').hidden) return;
+
+    $('allMoney').textContent =
+        'Consultando historial de ventas...';
+
+    // CONSULTAR VENTAS EN SUPABASE
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from('historial_ventas')
+            .select('id, fecha, total_ventas, detalles, cliente_dni, cliente_nombre')
+            .order('fecha', { ascending: false });
+
+        if (consulta !== consultaHistorial) return;
+
+        if (error) throw error;
+
+        const ventasNube = data || [];
+
+        $('allMoney').textContent =
+            'Total en Supabase: ' +
+            money(ventasNube.reduce(
+                (a, s) => a + Number(s.total_ventas), 0
+            ));
+
+        $('history').append(
+            el('h2', 'Ventas en Supabase')
+        );
+
+        if (!ventasNube.length) {
+            $('history').append(
+                el('p', 'Todavia no hay ventas en Supabase.')
+            );
+        }
+
+        ventasNube.forEach(s => {
+
+            const box = el('div');
+            box.className = 'sale';
+
+            let detalles = s.detalles;
+
+            if (typeof detalles === 'string') {
+                try {
+                    detalles = JSON.parse(detalles);
+                } catch {
+                    detalles = [];
+                }
+            }
+
+            const venta = {
+                id: s.id,
+                date: s.fecha,
+                total: Number(s.total_ventas),
+                clienteDni: s.cliente_dni || '',
+                clienteNombre: s.cliente_nombre || '',
+                details: Array.isArray(detalles)
+                    ? detalles : []
+            };
+
+            box.append(
+                el('h3', 'Venta N.º ' + venta.id),
+                el('p', new Date(venta.date)
+                    .toLocaleString('es-PE')),
+                el('p', venta.clienteNombre ? 'Cliente: ' + venta.clienteNombre : 'Cliente general'),
+                el('p', venta.clienteDni ? 'DNI: ' + venta.clienteDni : ''),
+                el('strong', money(venta.total))
+            );
+
+            const ul = el('ul');
+
+            venta.details.forEach(d => {
+                ul.append(
+                    el('li',
+                        d.name + ' × ' + d.quantity +
+                        ' = ' + money(d.subtotal)
+                    )
+                );
+            });
+
+            box.append(ul);
+
+            if (venta.details.length) {
+                box.append(
+                    btn('Reimprimir', () => printSale(venta))
+                );
+            }
+
+            $('history').append(box);
+
+        });
+
+    } catch (error) {
+
+        if (consulta !== consultaHistorial) return;
+
+        $('allMoney').textContent =
+            'Error de conexion: ' + error.message;
+
+    }
+
+    // CONSERVAR HISTORIAL LOCAL
+
+    $('history').append(
+        el('h2', 'Ventas guardadas en este dispositivo')
+    );
+
+    if (!sales.length) {
+        $('history').append(
+            el('p', 'No hay ventas locales.')
+        );
+    }
+
+    sales.forEach(s => {
+
+        const box = el('div');
+        box.className = 'sale';
+
+        box.append(
+            el('h3', 'Venta local N.º ' + s.id),
+            el('p', new Date(s.date)
+                .toLocaleString('es-PE')),
+            el('strong', money(s.total)),
+            btn('Reimprimir', () => printSale(s))
+        );
+
+        $('history').append(box);
+
+    });
+
+}
+
+// ======================================
+ // 20. CONFIGURACION DE TICKETS
+ // ======================================
+
+function printSale(s) {
+    const r = $('receipt');
+    const NOMBRE_NEGOCIO = "Importaciones Cárdenas";
+    const MENSAJE_TICKET = "Gracias por su compra";
+
+    r.replaceChildren(
+        el('h2', NOMBRE_NEGOCIO),
+        el('p', 'Ticket interno N.º ' + s.id),
+        el('p', new Date(s.date).toLocaleString('es-PE')),
+        el('p', s.clienteNombre ? 'Cliente: ' + s.clienteNombre : 'Cliente general'),
+        el('p', s.clienteDni ? 'DNI: ' + s.clienteDni : '')
+    );
+
+    const table = el('table');
+
+    s.details.forEach(d => {
+        const tr = el('tr');
+        cells(tr, [
+            d.name,
+            d.quantity,
+            money(d.subtotal)
+        ]);
+        table.append(tr);
+    });
+
+    r.append(
+        table,
+        el('h3', 'TOTAL: ' + money(s.total)),
+        el('p', MENSAJE_TICKET),
+        el('small', 'No es comprobante tributario')
+    );
+
+    window.print();
+}
+
+// ======================================
+// 21. CONFIGURACION DE INDICADORES
+// ======================================
+
+function renderDashboard() {
+    const hoy = new Date().toLocaleDateString('es-PE');
+
+    const ventasHoy = sales.filter(s =>
+        new Date(s.date).toLocaleDateString('es-PE') === hoy
+    );
+
+    $('todayMoney').textContent = money(
+        ventasHoy.reduce((total, s) => total + s.total, 0)
+    );
+
+    $('productCount').textContent = products.length;
+    $('todayCount').textContent = ventasHoy.length;
+
+    $('lowCount').textContent = products.filter(
+        p => p.stock <= STOCK_MINIMO
+    ).length;
+}
+
+// ======================================
+// 22. ACTUALIZACION GENERAL DEL SISTEMA
+// ======================================
+
+function renderAll() {
+    renderDashboard();
+    renderProducts();
+    renderCart();
+    renderInventory();
+    renderHistory();
+}
+
+// ======================================
+// 23. INICIALIZACION DEL SISTEMA
+// ======================================
+
+renderAll();
+
+</script>
+</body>
+</html>
