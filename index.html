@@ -10,6 +10,7 @@
 <!-- ====================================== -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 
 <script>
  
@@ -487,6 +488,7 @@ Stock bajo (≤ 5)
 <input id="salesBarcode" inputmode="numeric" autocomplete="off"
 placeholder="Escanea aquí y presiona Enter"
 aria-label="Código de barras para venta">
+<button type="button" onclick="openBarcodeCamera('sales')">📷 Escanear con cámara</button>
 <p id="salesScanMessage" class="muted" role="status">El producto reconocido se agregará automáticamente al carrito. El lector debe funcionar como teclado y enviar Enter al terminar.</p>
 
 <input id="search"
@@ -549,6 +551,7 @@ COBRAR E IMPRIMIR
 <label for="inventoryBarcode">Escanear código para buscar o registrar</label>
 <input id="inventoryBarcode" inputmode="numeric" autocomplete="off"
 placeholder="Escanea el código y presiona Enter">
+<button type="button" onclick="openBarcodeCamera('inventory')">📷 Escanear con cámara</button>
 <p id="inventoryScanMessage" class="muted" role="status">Si el producto existe, completaremos sus datos. Si es nuevo, ingresa su información.</p>
 
 <form id="productForm">
@@ -622,6 +625,12 @@ Actualizar historial
 </div>
 
 <section id="receipt"></section>
+<dialog id="barcodeCameraDialog" style="width:min(92vw,480px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;padding:16px">
+<h3>Escanear código</h3>
+<video id="barcodeCameraVideo" autoplay muted playsinline style="width:100%;background:#000;border-radius:8px"></video>
+<p id="barcodeCameraStatus" role="status">Apunta la cámara al código de barras o QR.</p>
+<button type="button" onclick="closeBarcodeCamera()">Cerrar cámara</button>
+</dialog>
 
 <script>
 
@@ -741,6 +750,7 @@ $('loginForm').onsubmit = async e => {
 // ======================================
 
 async function logout() {
+    closeBarcodeCamera();
     if (supabaseClient) {
         const { error } = await supabaseClient.auth.signOut();
         if (error) {
@@ -760,6 +770,7 @@ async function logout() {
 // ======================================
 
 function showPage(id) {
+    closeBarcodeCamera();
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== id);
 
     document.querySelectorAll('nav button').forEach(b => {
@@ -1658,6 +1669,70 @@ function renderAll() {
 // ======================================
 
 renderAll();
+
+// ======================================
+// 24. ESCANEO CON CAMARA (HTTPS)
+// ======================================
+let cameraControls = null;
+let cameraGeneration = 0;
+function closeBarcodeCamera() {
+    cameraGeneration++;
+    if (cameraControls) { cameraControls.stop(); cameraControls = null; }
+    const video = $('barcodeCameraVideo');
+    if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+    }
+    if ($('barcodeCameraDialog').open) $('barcodeCameraDialog').close();
+}
+$('barcodeCameraDialog').addEventListener('cancel', event => {
+    event.preventDefault(); closeBarcodeCamera();
+});
+window.addEventListener('pagehide', closeBarcodeCamera);
+async function openBarcodeCamera(mode) {
+    if ($('app').hidden) return;
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        return alert('Abre el enlace HTTPS de Netlify en Chrome y permite el acceso a la cámara.');
+    }
+    if (!window.ZXingBrowser?.BrowserMultiFormatReader) {
+        return alert('No se pudo cargar el lector de cámara. Revisa tu conexión a internet.');
+    }
+    closeBarcodeCamera();
+    const generation = cameraGeneration;
+    const dialog = $('barcodeCameraDialog');
+    const status = $('barcodeCameraStatus');
+    status.textContent = 'Apunta la cámara al código de barras o QR.';
+    dialog.showModal();
+    const reader = new ZXingBrowser.BrowserMultiFormatReader();
+    let accepted = false;
+    try {
+        const controls = await reader.decodeFromConstraints(
+            { audio: false, video: { facingMode: { ideal: 'environment' } } },
+            $('barcodeCameraVideo'),
+            (result, error, control) => {
+                if (generation !== cameraGeneration) { control?.stop(); return; }
+                if (!result || accepted) return;
+                accepted = true;
+                const code = result.getText();
+                control?.stop();
+                closeBarcodeCamera();
+                if (mode === 'sales') {
+                    $('salesBarcode').value = code;
+                    handleSalesBarcode();
+                } else {
+                    $('inventoryBarcode').value = code;
+                    handleInventoryBarcode();
+                }
+            }
+        );
+        if (generation !== cameraGeneration) controls.stop();
+        else cameraControls = controls;
+    } catch (error) {
+        if (generation !== cameraGeneration) return;
+        closeBarcodeCamera();
+        alert('No se pudo abrir la cámara: ' + (error.name === 'NotAllowedError' ? 'permite el acceso a la cámara en Chrome.' : error.message));
+    }
+}
 
 </script>
 </body>
