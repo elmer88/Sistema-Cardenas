@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SISTEMA CARDENAS</title>
+<title>SISTEMA CARDENAS - VERSION 5</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
@@ -31,7 +31,16 @@ if (
     try {
         supabaseClient = window.supabase.createClient(
             SUPABASE_URL,
-            SUPABASE_KEY
+            SUPABASE_KEY,
+            {
+                auth: {
+                    // Mantener la sesión al actualizar o volver a abrir el navegador.
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true,
+                    storage: window.localStorage
+                }
+            }
         );
     } catch(error) {
         console.error("Error Supabase:", error);
@@ -46,12 +55,13 @@ if (
 /* ====================================== */
 
 :root {
-    --bg:#0f172a;
-    --panel:#1e293b;
-    --blue:#38bdf8;
-    --green:#34d399;
-    --muted:#94a3b8;
-    --line:#334155;
+    --bg:#0b1220;
+    --panel:#151f31;
+    --blue:#55c2b5;
+    --green:#45c49a;
+    --muted:#a6b4c7;
+    --line:#2b3a50;
+    --accent:#d6b879;
 }
 
 * {
@@ -216,6 +226,40 @@ small,.muted {
     color:#fbbf24;
 }
 
+.metric-action {
+    cursor:pointer;
+    position:relative;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+}
+.metric-action:hover,.metric-action:focus-visible {
+    border-color:var(--blue);
+    background:#1a2a3e;
+    transform:translateY(-2px);
+    outline:none;
+}
+.metric-hint {
+    float:right;
+    color:var(--blue);
+    font-size:12px;
+    font-weight:bold;
+}
+.dialog-panel {
+    width:min(92vw,680px);max-height:85vh;overflow:auto;
+    border:1px solid var(--line);border-radius:16px;
+    background:var(--panel);color:#f8fafc;padding:20px;
+}
+.dialog-panel::backdrop { background:rgba(0,0,0,.72); }
+.dialog-head {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.dialog-head h2 {margin:0;color:var(--blue)}
+.dialog-close {background:#334155;padding:8px 12px}
+.dialog-kpis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.dialog-kpi {background:#0f172a;border:1px solid var(--line);border-radius:10px;padding:12px}
+.dialog-kpi strong {display:block;font-size:21px;color:var(--green);margin-top:5px}
+.dialog-list {margin:10px 0 0;padding:0;list-style:none}
+.dialog-list li {display:flex;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.dialog-muted {color:var(--muted);font-size:13px}
+@media(max-width:600px){.dialog-panel{padding:15px}.dialog-kpis{grid-template-columns:1fr 1fr}.dialog-list li{font-size:13px}}
+
 .quick,.layout {
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -312,6 +356,37 @@ td button {
 .customer-box small { display:block; line-height:1.45; }
 #salesScanMessage, #inventoryScanMessage { margin:4px 0 12px; }
 
+/* Escáner compacto: deja visible el punto de venta detrás */
+#barcodeCameraDialog {
+    position:fixed;
+    inset:auto 3vw 12px auto;
+    margin:0;
+    width:min(360px,94vw);
+    max-width:94vw;
+    max-height:42vh;
+    overflow:auto;
+    z-index:9999;
+    box-shadow:0 12px 36px rgba(0,0,0,.55);
+}
+#barcodeCameraVideo {
+    display:block;
+    width:100%;
+    max-height:24vh;
+    object-fit:contain;
+}
+#barcodeCameraStatus { font-size:13px; line-height:1.35; margin:8px 0; }
+@media(max-width:650px) {
+    #barcodeCameraDialog {
+        inset:auto 3vw 10px 3vw;
+        width:94vw;
+        max-height:36vh;
+        padding:10px;
+    }
+    #barcodeCameraVideo { max-height:19vh; }
+    #barcodeCameraDialog h3 { margin-bottom:6px; font-size:16px; }
+    #barcodeCameraDialog button { padding:9px 12px; }
+}
+
 #receipt {
     display:none;
 }
@@ -372,6 +447,149 @@ td button {
     }
 }
 
+
+/* HISTORIAL: FILTROS COMPACTOS Y DISEÑO REFINADO */
+.history-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+}
+.history-heading h2 { margin:0; }
+.history-filters {
+    display:grid;
+    grid-template-columns:minmax(220px, 1.7fr) minmax(145px, 1fr) minmax(145px, 1fr) auto;
+    align-items:end;
+    gap:10px;
+    padding:12px;
+    margin:14px 0 16px;
+    background:#101a2a;
+    border:1px solid var(--line);
+    border-radius:12px;
+}
+.history-filter-field {
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    min-width:0;
+}
+.history-filter-field label {
+    color:var(--muted);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.03em;
+}
+.history-filters input {
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:10px 11px;
+    height:42px;
+    border-color:#3a4c64;
+    background:#0b1423;
+}
+.history-filters button {
+    height:42px;
+    padding:10px 14px;
+    white-space:nowrap;
+    background:#245b61;
+}
+.history-summary {
+    color:#d6e3ee;
+    background:#142a35;
+    border:1px solid #28515a;
+    border-radius:9px;
+    padding:10px 12px;
+    margin:0 0 12px;
+    font-weight:700;
+}
+.history-table-wrap {
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:12px;
+}
+.history-table-wrap table { margin:0; }
+.history-table-wrap th {
+    background:#1b2b40;
+    color:#d8e6ef;
+    position:sticky;
+    top:0;
+}
+.history-table-wrap td { border-bottom:1px solid #26364a; }
+@media (max-width:760px) {
+    .history-filters {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
+        padding:10px;
+    }
+    .history-filter-field.search-field { grid-column:1 / -1; }
+    .history-filters .clear-filter { grid-column:1 / -1; width:100%; }
+}
+@media (max-width:420px) {
+    .history-filters { grid-template-columns:1fr 1fr; }
+    .history-filter-field label { font-size:11px; }
+    .history-filters input { font-size:13px; padding:9px; }
+}
+
+
+/* INICIO PREMIUM CON ELECCION DE ROL */
+.login-premium { width:min(100%,440px); padding:28px; }
+.login-brand { text-align:center; margin-bottom:25px; }
+.login-brand h1 { font-size:22px; letter-spacing:.06em; margin:12px 0 5px; }
+.login-mark {
+    width:64px;height:64px;margin:auto;border-radius:20px;
+    display:grid;place-items:center;font-size:25px;font-weight:800;
+    color:#0b1220;background:linear-gradient(145deg,#d6b879,#55c2b5);
+    box-shadow:0 10px 30px #0005;
+}
+.login-prompt { text-align:center; margin:0 0 14px; }
+.login-role-options { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px; }
+.login-role-card {
+    min-height:125px!important;margin:0!important;padding:17px 10px!important;
+    border-radius:15px!important;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:9px;
+    background:#13243a!important;border:1px solid #34465e!important;
+    transition:border-color .15s,background .15s,transform .15s;
+}
+.login-role-card:hover { transform:translateY(-2px); }
+.login-role-card.admin-role[aria-pressed="true"] {
+    border:2px solid #55c2b5!important;background:#173642!important;
+}
+.login-role-card.worker-role[aria-pressed="true"] {
+    border:2px solid #d6b879!important;background:#393326!important;
+}
+.role-symbol { font-size:30px;line-height:1;color:#d6b879; }
+.admin-role .role-symbol { color:#55c2b5; }
+.role-name { font-size:13px;font-weight:800;letter-spacing:.04em; }
+.login-change-role {
+    background:transparent!important;border:0!important;color:#a6b4c7!important;
+    text-decoration:underline;margin-top:5px!important;
+}
+#loginCredentials { margin-top:14px; }
+#loginCredentials h2 { text-align:center; }
+@media(max-width:420px) {
+    .login-premium { padding:22px 17px; }
+    .login-role-options { gap:8px; }
+    .login-role-card { min-height:112px!important; }
+    .role-name { font-size:11px; }
+}
+
+
+.payment-box { margin:16px 0; }
+.payment-box select { width:100%; min-height:44px; margin:8px 0 12px; }
+.payment-confirm-row { display:flex;align-items:center;gap:9px;margin:14px 0 6px;font-weight:600; }
+.payment-confirm-row input { width:18px;height:18px; }
+#paymentQrPanel { padding:12px;margin:10px 0;border:1px dashed var(--line);border-radius:12px;text-align:center; }
+#paymentQrPanel input[type=file] { width:100%; }
+
+
+@media print {
+  .receipt-payment-qr { display:block!important; text-align:center; page-break-inside:avoid; margin:12px auto; }
+  .receipt-payment-qr img { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+}
+
 </style>
 </head>
 
@@ -381,22 +599,43 @@ td button {
 <!-- 04. PANTALLA DE INICIO DE SESION        -->
 <!-- ====================================== -->
 
-<section id="login">
-<div class="panel login-box">
+<section id="authLoading" class="panel" style="max-width:420px;margin:12vh auto;text-align:center">
+    <h2>Importaciones Cárdenas</h2>
+    <p class="muted">Verificando tu sesión...</p>
+</section>
 
-<h1>PLATAFORMA DE VENTAS CARDENAS</h1>
-<p class="muted">Sistema de gestión comercial</p>
-<h2>Iniciar sesión</h2>
-<p class="muted">Selecciona tu cuenta autorizada: el sistema identificará automáticamente si eres administrador o trabajador.</p>
+<section id="login" hidden>
+<div class="panel login-box login-premium">
 
-<form id="loginForm">
-<input id="username" placeholder="Usuario" required>
-<input id="password" type="password" placeholder="Contraseña" required>
-<button>INGRESAR</button>
-</form>
+<div class="login-brand">
+    <div class="login-mark">IC</div>
+    <h1>IMPORTACIONES CÁRDENAS</h1>
+    <p class="muted">Sistema de ventas e inventario</p>
+</div>
+
+<h2 class="login-prompt">Selecciona tu acceso</h2>
+<div class="login-role-options" role="group" aria-label="Tipo de acceso">
+    <button type="button" class="login-role-card admin-role" data-login-role="admin" aria-pressed="false">
+        <span class="role-symbol">♙</span>
+        <span class="role-name">ADMINISTRADOR</span>
+    </button>
+    <button type="button" class="login-role-card worker-role" data-login-role="worker" aria-pressed="false">
+        <span class="role-symbol">♧</span>
+        <span class="role-name">TRABAJADOR</span>
+    </button>
+</div>
+
+<div id="loginCredentials" hidden>
+    <h2 id="selectedLoginTitle">Iniciar sesión</h2>
+    <form id="loginForm">
+        <input id="username" placeholder="Correo electrónico" type="email" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button id="loginSubmit">INGRESAR</button>
+    </form>
+    <button type="button" id="changeLoginRole" class="login-change-role">Cambiar tipo de acceso</button>
+</div>
 
 <p id="loginError" style="color:#f87171"></p>
-
 </div>
 </section>
 
@@ -426,8 +665,8 @@ td button {
 <header>
 <div>
 <h1 id="pageTitle">Panel principal</h1>
-<small id="currentUser">Importaciones Cárdenas</small>
-<small id="currentRole" style="display:block;color:var(--green);font-weight:bold"></small>
+<small id="currentUser">Administrador o Trabajador</small>
+<small id="currentRole" style="display:block;color:var(--green);font-weight:bold">IMPORTACIONES CÁRDENAS</small>
 </div>
 
 <button class="red" onclick="logout()">Cerrar sesión</button>
@@ -451,13 +690,13 @@ Productos
 <strong id="productCount">0</strong>
 </div>
 
-<div class="metric">
-Ventas realizadas hoy
+<div class="metric metric-action" role="button" tabindex="0" aria-label="Ver detalle de ventas realizadas hoy" onclick="openTodaySales()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTodaySales()}">
+Ventas realizadas hoy <span class="metric-hint">Ver detalle ↗</span>
 <strong id="todayCount">0</strong>
 </div>
 
-<div class="metric">
-Stock bajo (≤ 5)
+<div class="metric metric-action" role="button" tabindex="0" aria-label="Ver productos con stock bajo" onclick="openLowStock()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLowStock()}">
+Stock bajo (≤ 5) <span class="metric-hint">Ver productos ↗</span>
 <strong id="lowCount">0</strong>
 </div>
 
@@ -467,7 +706,7 @@ Stock bajo (≤ 5)
 <h2>Accesos principales</h2>
 
 <div class="quick">
-<button onclick="showPage('pos')">🛒 Nueva venta</button>
+<button onclick="showPage('pos')">🛒 Ventas</button>
 <button id="inventoryQuick" onclick="showPage('inventoryPage')">📦 Inventario</button>
 <button onclick="showPage('historyPage')">📊 Reportes de ventas</button>
 </div>
@@ -529,6 +768,31 @@ oninput="renderProducts()">
 <p class="total">
 Total: S/ <span id="total">0.00</span>
 </p>
+
+<div class="customer-box payment-box">
+    <h3>💳 Método de pago</h3>
+    <label for="paymentMethod">Selecciona cómo paga el cliente</label>
+    <select id="paymentMethod">
+        <option value="Efectivo">Efectivo</option>
+        <option value="Yape personal">Yape personal</option>
+        <option value="Yape Empresa">Yape Empresa</option>
+        <option value="Plin">Plin</option>
+        <option value="Tarjeta">Tarjeta</option>
+    </select>
+    <div id="paymentQrPanel" hidden>
+        <p id="paymentQrTitle" class="muted">Muestra tu QR al cliente para que pueda pagar.</p>
+        <img id="paymentQrPreview" alt="QR de pago configurado" hidden style="display:none;max-width:190px;width:100%;margin:10px auto;border-radius:12px">
+        <p id="paymentQrMissing" class="muted">Todavía no has cargado el QR de este método. Puedes continuar con la confirmación manual, pero el cliente deberá usar tu QR por otro medio.</p>
+        <label for="paymentQrUpload">Cargar imagen del QR (opcional, en este dispositivo)</label>
+        <input id="paymentQrUpload" type="file" accept="image/png,image/jpeg,image/webp">
+        <small>La imagen se guarda en este navegador. Para usarla en otros dispositivos, tendrás que cargarla también allí.</small>
+    </div>
+    <label class="payment-confirm-row">
+        <input type="checkbox" id="paymentConfirmed">
+        Confirmo que he verificado la recepción del pago.
+    </label>
+    <small id="paymentHint">Para efectivo o tarjeta, marca la confirmación después de recibir el pago.</small>
+</div>
 
 <div class="actions">
 <button class="green" onclick="finishSale()">
@@ -627,6 +891,14 @@ Actualizar historial
 </div>
 
 <section id="receipt"></section>
+<dialog id="dashboardDetailDialog" class="dialog-panel">
+  <div class="dialog-head">
+    <h2 id="dashboardDetailTitle">Detalle</h2>
+    <button type="button" class="dialog-close" onclick="closeDashboardDetail()">Cerrar ✕</button>
+  </div>
+  <div id="dashboardDetailContent"></div>
+</dialog>
+
 <dialog id="barcodeCameraDialog" style="width:min(92vw,480px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;padding:16px">
 <h3>Escanear código</h3>
 <video id="barcodeCameraVideo" autoplay muted playsinline style="width:100%;background:#000;border-radius:8px"></video>
@@ -664,6 +936,8 @@ const WORKER_EMAIL = 'elmertrabajos2023@gmail.com';
 let currentRole = null;
 let currentEmail = null;
 
+function isAdminRole() { return currentRole === 'admin'; }
+
 function applyRoleAccess(email) {
     currentEmail = String(email || '').trim().toLowerCase();
     if (currentEmail === ADMIN_EMAIL) currentRole = 'admin';
@@ -673,7 +947,7 @@ function applyRoleAccess(email) {
     const isAdmin = currentRole === 'admin';
     $('inventoryNav').hidden = !isAdmin;
     $('inventoryQuick').hidden = !isAdmin;
-    $('currentRole').textContent = isAdmin ? 'ROL: ADMINISTRADOR' : 'ROL: TRABAJADOR';
+    $('currentRole').textContent = 'IMPORTACIONES CÁRDENAS';
     return Boolean(currentRole);
 }
 
@@ -721,6 +995,35 @@ function cells(row,values) {
 // CONEXION CON SUPABASE
 // ======================================
 
+
+// Selección visual del tipo de acceso. El rol real siempre se valida
+// contra el correo autenticado en Supabase; elegir un botón no concede permisos.
+let selectedLoginRole = null;
+document.querySelectorAll('[data-login-role]').forEach(button => {
+    button.addEventListener('click', () => {
+        selectedLoginRole = button.dataset.loginRole;
+        document.querySelectorAll('[data-login-role]').forEach(option => {
+            option.setAttribute('aria-pressed', String(option === button));
+        });
+        $('loginCredentials').hidden = false;
+        $('selectedLoginTitle').textContent =
+            selectedLoginRole === 'admin' ? 'Ingreso de administrador' : 'Ingreso de trabajador';
+        $('loginError').textContent = '';
+        $('password').value = '';
+        $('username').focus();
+    });
+});
+
+$('changeLoginRole').addEventListener('click', () => {
+    selectedLoginRole = null;
+    $('loginCredentials').hidden = true;
+    $('loginForm').reset();
+    $('loginError').textContent = '';
+    document.querySelectorAll('[data-login-role]').forEach(option =>
+        option.setAttribute('aria-pressed', 'false')
+    );
+});
+
 $('username').placeholder = 'Correo electrónico';
 $('username').type = 'email';
 
@@ -751,26 +1054,94 @@ $('loginForm').onsubmit = async e => {
             return;
         }
 
+        if (!selectedLoginRole) {
+            await supabaseClient.auth.signOut();
+            $('loginError').textContent = 'Primero selecciona Administrador o Trabajador.';
+            return;
+        }
+
         if (!applyRoleAccess(data.user.email)) {
             await supabaseClient.auth.signOut();
             $('loginError').textContent = 'Esta cuenta no tiene un rol asignado para Importaciones Cárdenas. Contacta al administrador.';
             return;
         }
 
-        $('login').hidden = true;
-        $('app').hidden = false;
+        if (currentRole !== selectedLoginRole) {
+            await supabaseClient.auth.signOut();
+            currentRole = null;
+            currentEmail = null;
+            $('loginError').textContent = 'El correo ingresado no corresponde al tipo de acceso seleccionado.';
+            $('password').value = '';
+            return;
+        }
 
-        $('currentUser').textContent =
-            'Importaciones Cárdenas · ' + data.user.email;
-
-        showPage('home');
-        await loadProductsFromSupabase();
+        await enterAppWithUser(data.user, 'home');
 
     } catch (error) {
         $('loginError').textContent =
             'Error de conexión con Supabase.';
     }
 };
+
+// ======================================
+// VERSION 5: RESTAURAR SESION Y PANTALLA
+// ======================================
+
+async function enterAppWithUser(user, requestedPage = 'home') {
+    if (!user || !applyRoleAccess(user.email)) {
+        currentRole = null;
+        currentEmail = null;
+        $('app').hidden = true;
+        $('authLoading').hidden = true;
+        $('login').hidden = false;
+        return false;
+    }
+
+    $('authLoading').hidden = true;
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('currentUser').textContent = isAdminRole() ? 'Administrador' : 'Trabajador';
+
+    // Recuperar la última sección abierta, sin permitir inventario al trabajador.
+    const allowedPages = ['home', 'pos', 'inventoryPage', 'historyPage'];
+    let page = allowedPages.includes(requestedPage) ? requestedPage : 'home';
+    if (page === 'inventoryPage' && currentRole !== 'admin') page = 'home';
+
+    showPage(page);
+    await loadProductsFromSupabase();
+    return true;
+}
+
+async function restoreAuthSession() {
+    if (!supabaseClient) {
+        $('authLoading').hidden = true;
+        $('login').hidden = false;
+        $('loginError').textContent = 'Supabase no está configurado correctamente.';
+        return;
+    }
+
+    try {
+        // getSession recupera la sesión persistida y Supabase renueva el token si corresponde.
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+
+        if (data?.session?.user) {
+            const savedPage = sessionStorage.getItem('ic_current_page') || 'home';
+            const restored = await enterAppWithUser(data.session.user, savedPage);
+            if (!restored) {
+                await supabaseClient.auth.signOut();
+            }
+        } else {
+            $('authLoading').hidden = true;
+            $('login').hidden = false;
+        }
+    } catch (error) {
+        console.error('No se pudo restaurar la sesión:', error);
+        $('authLoading').hidden = true;
+        $('login').hidden = false;
+        $('loginError').textContent = 'No se pudo verificar tu sesión. Inicia sesión nuevamente.';
+    }
+}
 
 // ======================================
 // CERRAR SESION
@@ -786,6 +1157,7 @@ async function logout() {
         }
     }
     cart = [];
+    sessionStorage.removeItem('ic_current_page');
     currentRole = null;
     currentEmail = null;
     $('inventoryNav').hidden = false;
@@ -806,6 +1178,7 @@ function showPage(id) {
         alert('Acceso restringido: solo el administrador puede gestionar el inventario.');
         return;
     }
+    sessionStorage.setItem('ic_current_page', id);
     closeBarcodeCamera();
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== id);
 
@@ -1104,12 +1477,66 @@ function renderCart() {
     });
 
     $('total').textContent = total.toFixed(2);
+    if ($('paymentMethod')) updatePaymentPanel();
 }
 
 // ======================================
  // 17. CONFIGURACION DE VENTAS
  // CONEXION REAL CON SUPABASE
  // ======================================
+
+
+// METODOS DE PAGO Y QR CON CONFIRMACION MANUAL
+const PAYMENT_QR_KEYS = {
+    'Yape personal':'ic_payment_qr_yape_personal',
+    'Yape Empresa':'ic_payment_qr_yape_empresa',
+    'Plin':'ic_payment_qr_plin'
+};
+
+function updatePaymentPanel() {
+    const method = $('paymentMethod').value;
+    const digital = Object.prototype.hasOwnProperty.call(PAYMENT_QR_KEYS, method);
+    $('paymentQrPanel').hidden = !digital;
+    $('paymentConfirmed').checked = false;
+    $('paymentHint').textContent = digital
+        ? 'Verifica el pago en tu aplicación antes de marcar la confirmación.'
+        : 'Marca la confirmación después de recibir el efectivo o verificar el pago con tarjeta.';
+    if (!digital) return;
+    $('paymentQrTitle').textContent = 'QR para ' + method + ' — Total: ' + money(Number($('total').textContent || 0));
+    const saved = localStorage.getItem(PAYMENT_QR_KEYS[method]);
+    $('paymentQrPreview').src = saved || '';
+    $('paymentQrPreview').hidden = !saved;
+    $('paymentQrPreview').style.display = saved ? 'block' : 'none';
+    $('paymentQrMissing').hidden = !!saved;
+    $('paymentQrUpload').value = '';
+}
+
+$('paymentMethod').addEventListener('change', updatePaymentPanel);
+$('paymentQrUpload').addEventListener('change', event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        alert('Selecciona una imagen PNG, JPG o WEBP.');
+        event.target.value = '';
+        return;
+    }
+    if (file.size > 1024 * 1024) {
+        alert('La imagen del QR debe pesar como máximo 1 MB.');
+        event.target.value = '';
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            localStorage.setItem(PAYMENT_QR_KEYS[$('paymentMethod').value], reader.result);
+            updatePaymentPanel();
+            $('paymentHint').textContent = 'QR guardado en este navegador. Recuerda verificar el pago en tu aplicación.';
+        } catch (error) {
+            alert('No se pudo guardar la imagen. Prueba con un QR más pequeño.');
+        }
+    };
+    reader.readAsDataURL(file);
+});
 
 async function finishSale() {
 
@@ -1121,6 +1548,10 @@ async function finishSale() {
         return alert('El carrito está vacío.');
     }
 
+    if (!$('paymentConfirmed').checked) {
+        return alert('Primero verifica que recibiste el pago y marca la casilla de confirmación.');
+    }
+
     // VERIFICAR STOCK DISPONIBLE
 
     if (cart.some(i => {
@@ -1128,10 +1559,6 @@ async function finishSale() {
         return !p || p.stock < i.quantity;
     })) {
         return alert('Stock insuficiente.');
-    }
-
-    if (!confirm('¿Confirmas registrar la venta?')) {
-        return;
     }
 
     const boton = document.querySelector(
@@ -1177,6 +1604,8 @@ async function finishSale() {
             total: Number(data.total),
             clienteDni: data.cliente_dni || $('customerDni').value.trim(),
             clienteNombre: data.cliente_nombre || $('customerName').value.trim(),
+            paymentMethod: $('paymentMethod').value,
+            paymentStatus: 'Confirmado manualmente',
             details: (data.detalles || []).map(d => ({
                 name: d.name,
                 code: d.code,
@@ -1191,6 +1620,9 @@ async function finishSale() {
         cart = [];
         $('customerDni').value = '';
         $('customerName').value = '';
+        $('paymentConfirmed').checked = false;
+        $('paymentMethod').value = 'Efectivo';
+        updatePaymentPanel();
 
         // ACTUALIZAR PRODUCTOS DESDE SUPABASE
 
@@ -1198,13 +1630,19 @@ async function finishSale() {
 
         renderAll();
 
-        // IMPRIMIR TICKET
+        // MOSTRAR CONFIRMACION SIN BLOQUEAR Y PREPARAR LA SIGUIENTE VENTA
 
+        $('salesScanMessage').textContent =
+            '✓ ¡Venta realizada con éxito! Puedes iniciar la siguiente venta.';
+
+        // IMPRIMIR TICKET. El navegador seguirá mostrando su diálogo normal
+        // de impresión; no se puede omitir desde una página web.
         printSale(venta);
 
-        alert(
-            '¡Venta registrada correctamente en Supabase!'
-        );
+        // Dejar listo el lector para la siguiente venta al cerrar el diálogo.
+        setTimeout(() => {
+            $('salesBarcode').focus();
+        }, 300);
 
     } catch (error) {
 
@@ -1367,33 +1805,39 @@ async function renderHistory() {
 
     function mostrarTabla(ventas, titulo) {
         const panel = el('div');
-        panel.append(el('h2', titulo));
+        const encabezadoPanel = el('div');
+        encabezadoPanel.className = 'history-heading';
+        encabezadoPanel.append(el('h2', titulo));
 
         const filtros = el('div');
-        filtros.style.cssText =
-            'display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;';
+        filtros.className = 'history-filters';
 
+        const campoBuscar = el('div');
+        campoBuscar.className = 'history-filter-field search-field';
+        const etiquetaBuscar = el('label', 'BUSCAR VENTA / CLIENTE / DNI');
         const buscar = el('input');
         buscar.type = 'search';
-        buscar.placeholder = 'Buscar venta, cliente o DNI';
+        buscar.placeholder = 'Escribe número, cliente o DNI';
+        campoBuscar.append(etiquetaBuscar, buscar);
 
+        const campoDesde = el('div');
+        campoDesde.className = 'history-filter-field';
+        const etiquetaDesde = el('label', 'DESDE');
         const desde = el('input');
         desde.type = 'date';
+        campoDesde.append(etiquetaDesde, desde);
 
+        const campoHasta = el('div');
+        campoHasta.className = 'history-filter-field';
+        const etiquetaHasta = el('label', 'HASTA');
         const hasta = el('input');
         hasta.type = 'date';
-
-        filtros.append(
-            buscar,
-            el('span', 'Desde:'),
-            desde,
-            el('span', 'Hasta:'),
-            hasta
-        );
+        campoHasta.append(etiquetaHasta, hasta);
 
         const resumen = el('p');
+        resumen.className = 'history-summary';
         const contenedor = el('div');
-        contenedor.style.overflowX = 'auto';
+        contenedor.className = 'history-table-wrap';
 
         const tabla = el('table');
         tabla.style.cssText =
@@ -1417,7 +1861,16 @@ async function renderHistory() {
 
         tabla.append(encabezado, cuerpo);
         contenedor.append(tabla);
-        panel.append(filtros, resumen, contenedor);
+        const limpiar = btn('Limpiar filtros', () => {
+            buscar.value = '';
+            desde.value = '';
+            hasta.value = '';
+            actualizarTabla();
+        });
+        limpiar.classList.add('clear-filter');
+
+        filtros.append(campoBuscar, campoDesde, campoHasta, limpiar);
+        panel.append(encabezadoPanel, filtros, resumen, contenedor);
 
         function actualizarTabla() {
             cuerpo.replaceChildren();
@@ -1501,15 +1954,6 @@ async function renderHistory() {
             });
         }
 
-        filtros.append(
-            btn('Limpiar', () => {
-                buscar.value = '';
-                desde.value = '';
-                hasta.value = '';
-                actualizarTabla();
-            })
-        );
-
         buscar.oninput = actualizarTabla;
         desde.onchange = actualizarTabla;
         hasta.onchange = actualizarTabla;
@@ -1584,7 +2028,9 @@ function printSale(s) {
         el('p', 'Ticket interno N.º ' + s.id),
         el('p', new Date(s.date).toLocaleString('es-PE')),
         el('p', s.clienteNombre ? 'Cliente: ' + s.clienteNombre : 'Cliente general'),
-        el('p', s.clienteDni ? 'DNI: ' + s.clienteDni : '')
+        el('p', s.clienteDni ? 'DNI: ' + s.clienteDni : ''),
+        el('p', 'Método de pago: ' + (s.paymentMethod || 'No especificado')),
+        el('p', 'Estado de pago: ' + (s.paymentStatus || 'Confirmado manualmente'))
     );
 
     const table = el('table');
@@ -1602,10 +2048,29 @@ function printSale(s) {
     r.append(
         table,
         el('h3', 'TOTAL: ' + money(s.total)),
-        el('p', MENSAJE_TICKET),
-        el('small', 'No es comprobante tributario')
+        el('p', MENSAJE_TICKET)
     );
 
+    // Incluir el QR comercial del método elegido en el ticket impreso.
+    // El QR es para facilitar futuros pagos; no acredita por sí mismo el pago actual.
+    const qrKey = PAYMENT_QR_KEYS && PAYMENT_QR_KEYS[s.paymentMethod];
+    const qrData = qrKey ? localStorage.getItem(qrKey) : null;
+    if (qrData) {
+        const qrBlock = el('div');
+        qrBlock.className = 'receipt-payment-qr';
+        qrBlock.append(
+            el('p', 'QR de pago: ' + s.paymentMethod),
+            el('img')
+        );
+        const qrImage = qrBlock.querySelector('img');
+        qrImage.src = qrData;
+        qrImage.alt = 'QR de pago ' + s.paymentMethod;
+        qrImage.style.cssText = 'display:block;width:145px;height:145px;object-fit:contain;margin:8px auto;';
+        qrBlock.append(el('small', 'Escanea este QR para realizar un pago.'));
+        r.append(qrBlock);
+    }
+
+    r.append(el('small', 'No es comprobante tributario'));
     window.print();
 }
 
@@ -1645,12 +2110,13 @@ async function renderDashboard() {
         let total = 0;
         let cantidad = 0;
         let offset = 0;
+        let ventasHoy = [];
 
         while (true) {
 
             const { data, error } = await supabaseClient
                 .from('historial_ventas')
-                .select('id, total_ventas')
+                .select('id, fecha, total_ventas, detalles, cliente_nombre, cliente_dni')
                 .gte('fecha', inicio.toISOString())
                 .lt('fecha', fin.toISOString())
                 .order('id', { ascending: true })
@@ -1666,6 +2132,7 @@ async function renderDashboard() {
             total += data.reduce(
                 (a, s) => a + Number(s.total_ventas), 0
             );
+            ventasHoy.push(...data);
 
             cantidad += data.length;
             offset += data.length;
@@ -1674,6 +2141,8 @@ async function renderDashboard() {
 
         $('todayMoney').textContent = money(total);
         $('todayCount').textContent = cantidad;
+        window.__ventasHoyDashboard = ventasHoy;
+        window.__totalVentasHoyDashboard = total;
 
     } catch (error) {
 
@@ -1686,6 +2155,184 @@ async function renderDashboard() {
 
     }
 
+}
+
+// ======================================
+// DETALLE DE INDICADORES DEL PANEL
+// ======================================
+
+
+function exportDashboardCSV(filename, headers, rows) {
+    const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+    const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(quote).join(';')).join('\r\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a);
+    a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+function printDashboardReport(title, headers, rows, summary) {
+    const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+    const tableRows = rows.map(row => '<tr>' + row.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('');
+    const page = window.open('', '_blank', 'width=900,height=700');
+    if (!page) { alert('Permite las ventanas emergentes para imprimir el reporte.'); return; }
+    page.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escape(title)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:28px;color:#17212b}h1{margin-bottom:4px}
+    .muted{color:#526273;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:18px}
+    th,td{border:1px solid #cbd5df;padding:9px;text-align:left;font-size:12px}
+    th{background:#edf2f6} .summary{font-weight:bold;margin:12px 0}
+    @media print{body{padding:0}}</style></head><body>
+    <h1>IMPORTACIONES CÁRDENAS</h1><h2>${escape(title)}</h2>
+    <div class="muted">Generado: ${escape(new Date().toLocaleString('es-PE'))}</div>
+    <div class="summary">${escape(summary || '')}</div>
+    <table><thead><tr>${headers.map(h=>'<th>'+escape(h)+'</th>').join('')}</tr></thead>
+    <tbody>${tableRows || '<tr><td colspan="'+headers.length+'">Sin registros</td></tr>'}</tbody></table>
+    <script>window.onload=()=>window.print();<\/script></body></html>`);
+    page.document.close();
+}
+
+function closeDashboardDetail() {
+    const dialog = $('dashboardDetailDialog');
+    if (dialog.open) dialog.close();
+}
+
+function showDashboardDetail(title, content) {
+    $('dashboardDetailTitle').textContent = title;
+    const container = $('dashboardDetailContent');
+    container.replaceChildren();
+    container.append(content);
+    const dialog = $('dashboardDetailDialog');
+    if (!dialog.open) dialog.showModal();
+}
+
+async function openTodaySales() {
+    const content = el('div');
+    content.append(el('p', 'Resumen de ventas registradas hoy.'));
+    const loading = el('p', 'Cargando detalle...');
+    content.append(loading);
+    showDashboardDetail('Ventas de hoy', content);
+    try {
+        const hoy = new Date().toLocaleDateString('sv-SE', {timeZone:'America/Lima'});
+        const inicio = new Date(hoy + 'T00:00:00-05:00');
+        const fin = new Date(inicio.getTime() + 86400000);
+        const {data, error} = await supabaseClient
+            .from('historial_ventas')
+            .select('id, fecha, total_ventas, detalles, cliente_nombre, cliente_dni')
+            .gte('fecha', inicio.toISOString())
+            .lt('fecha', fin.toISOString())
+            .order('fecha', {ascending:false});
+        if (error) throw error;
+        const ventas = data || [];
+        const total = ventas.reduce((sum,v)=>sum+Number(v.total_ventas||0),0);
+        const productos = new Map();
+        ventas.forEach(v => {
+            let ds = v.detalles;
+            if (typeof ds === 'string') { try { ds = JSON.parse(ds); } catch { ds=[]; } }
+            (Array.isArray(ds)?ds:[]).forEach(d => {
+                const nombre = d.name || d.nombre || 'Producto';
+                const cantidad = Number(d.quantity || d.cantidad || 0);
+                const actual = productos.get(nombre) || {cantidad:0, importe:0};
+                actual.cantidad += cantidad;
+                actual.importe += Number(d.subtotal || (Number(d.price||d.precio||0)*cantidad));
+                productos.set(nombre, actual);
+            });
+        });
+        content.replaceChildren();
+        const kpis = el('div'); kpis.className='dialog-kpis';
+        const k1=el('div');k1.className='dialog-kpi';k1.append(el('span','Ventas realizadas'),el('strong',String(ventas.length)));
+        const k2=el('div');k2.className='dialog-kpi';k2.append(el('span','Total vendido'),el('strong',money(total)));
+        kpis.append(k1,k2); content.append(kpis);
+        content.append(el('h3','Productos vendidos hoy'));
+        const lista=el('ul');lista.className='dialog-list';
+        if (!productos.size) lista.append(el('li','No hay productos detallados en las ventas de hoy.'));
+        [...productos.entries()].sort((a,b)=>b[1].cantidad-a[1].cantidad).forEach(([nombre,d])=>{
+            const li=el('li');li.append(el('span',nombre+' × '+d.cantidad),el('strong',money(d.importe)));lista.append(li);
+        });
+        content.append(lista);
+        content.append(el('h3','Ventas registradas'));
+        const listaVentas=el('ul');listaVentas.className='dialog-list';
+        if (!ventas.length) listaVentas.append(el('li','Todavía no hay ventas registradas hoy.'));
+        ventas.forEach(v=>{
+            const li=el('li');
+            const cliente=v.cliente_nombre || (v.cliente_dni ? 'DNI '+v.cliente_dni : 'Cliente general');
+            li.append(el('span','#'+v.id+' · '+cliente+' · '+new Date(v.fecha).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})),el('strong',money(v.total_ventas)));
+            listaVentas.append(li);
+        });
+        content.append(listaVentas);
+
+        const filasCSV = [];
+        ventas.forEach(v => {
+            let ds = v.detalles;
+            if (typeof ds === 'string') { try { ds = JSON.parse(ds); } catch { ds=[]; } }
+            (Array.isArray(ds)?ds:[]).forEach(d => {
+                filasCSV.push([
+                    v.id,
+                    new Date(v.fecha).toLocaleString('es-PE'),
+                    v.cliente_nombre || (v.cliente_dni ? 'DNI '+v.cliente_dni : 'Cliente general'),
+                    d.name || d.nombre || 'Producto',
+                    Number(d.quantity || d.cantidad || 0),
+                    money(d.subtotal || (Number(d.price||d.precio||0)*Number(d.quantity||d.cantidad||0)))
+                ]);
+            });
+        });
+        const acciones = el('div'); acciones.className='actions dashboard-export-actions';
+        acciones.append(
+            btn('⬇ Descargar ventas (CSV)', () => exportDashboardCSV(
+                'ventas-del-dia.csv',
+                ['N.º venta','Fecha','Cliente','Producto','Cantidad','Subtotal'],
+                filasCSV
+            )),
+            btn('🖨 Imprimir ventas', () => printDashboardReport(
+                'Ventas realizadas hoy',
+                ['N.º venta','Fecha','Cliente','Producto','Cantidad','Subtotal'],
+                filasCSV,
+                'Ventas: '+ventas.length+' | Total vendido: '+money(total)
+            ))
+        );
+        content.append(acciones);
+    } catch(error) {
+        content.replaceChildren(el('p','No se pudo cargar el detalle de ventas. Verifica tu conexión e inténtalo nuevamente.'));
+        console.error('Detalle ventas del día:',error);
+    }
+}
+
+function openLowStock() {
+    const content=el('div');
+    const bajos=products.filter(p=>Number(p.stock)<=STOCK_MINIMO).sort((a,b)=>Number(a.stock)-Number(b.stock));
+    content.append(el('p','Productos con stock igual o menor a '+STOCK_MINIMO+' unidades.'));
+    const lista=el('ul');lista.className='dialog-list';
+    if (!bajos.length) lista.append(el('li','No hay productos con stock bajo.'));
+    bajos.forEach(p=>{
+        const li=el('li');
+        li.append(el('span',(p.name || p.nombre || 'Producto')+(p.code?' · '+p.code:'')),el('strong',Number(p.stock)+' und.'));
+        lista.append(li);
+    });
+    content.append(lista);
+    const filas = bajos.map(p => [
+        p.name || p.nombre || 'Producto',
+        p.code || '',
+        Number(p.stock),
+        STOCK_MINIMO
+    ]);
+    const acciones = el('div'); acciones.className='actions dashboard-export-actions';
+    acciones.append(
+        btn('⬇ Descargar stock bajo (CSV)', () => exportDashboardCSV(
+            'productos-stock-bajo.csv',
+            ['Producto','Código','Stock actual','Límite de stock bajo'],
+            filas
+        )),
+        btn('🖨 Imprimir stock bajo', () => printDashboardReport(
+            'Productos con stock bajo',
+            ['Producto','Código','Stock actual','Límite'],
+            filas,
+            'Productos con stock igual o menor a '+STOCK_MINIMO+' unidades: '+bajos.length
+        ))
+    );
+    content.append(acciones);
+    showDashboardDetail('Productos con stock bajo',content);
 }
 
 // ======================================
@@ -1737,15 +2384,39 @@ async function openBarcodeCamera(mode) {
     const generation = cameraGeneration;
     const dialog = $('barcodeCameraDialog');
     const status = $('barcodeCameraStatus');
-    status.textContent = mode === 'sales' ? 'Escaneo continuo: retira cada código antes de volver a leerlo.' : 'Apunta la cámara al código de barras o QR.';
-    dialog.showModal();
-    const reader = new ZXingBrowser.BrowserMultiFormatReader(undefined, { delayBetweenScanAttempts: 80, delayBetweenScanSuccess: 100 });
+    status.textContent = mode === 'sales' ? 'Escaneo continuo activo. El carrito sigue visible detrás; retira el código para leer el siguiente.' : 'Apunta la cámara al código de barras o QR.';
+    // No modal: el carrito y el total siguen visibles mientras se escanea.
+    dialog.show();
+    let hints;
+    try {
+        hints = new Map();
+        if (ZXingBrowser.DecodeHintType?.POSSIBLE_FORMATS && ZXingBrowser.BarcodeFormat) {
+            hints.set(ZXingBrowser.DecodeHintType.POSSIBLE_FORMATS, [
+                ZXingBrowser.BarcodeFormat.EAN_13,
+                ZXingBrowser.BarcodeFormat.EAN_8,
+                ZXingBrowser.BarcodeFormat.UPC_A,
+                ZXingBrowser.BarcodeFormat.UPC_E,
+                ZXingBrowser.BarcodeFormat.CODE_128,
+                ZXingBrowser.BarcodeFormat.CODE_39,
+                ZXingBrowser.BarcodeFormat.QR_CODE
+            ].filter(Boolean));
+        }
+    } catch (_) { hints = undefined; }
+    const reader = new ZXingBrowser.BrowserMultiFormatReader(hints, {
+        delayBetweenScanAttempts: 50,
+        delayBetweenScanSuccess: 80
+    });
     let accepted = false;
     let lastCode = '';
     let lastSeen = 0;
     try {
         const controls = await reader.decodeFromConstraints(
-            { audio: false, video: { facingMode: { ideal: 'environment' } } },
+            { audio: false, video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+                frameRate: { ideal: 30, max: 30 }
+            } },
             $('barcodeCameraVideo'),
             (result, error, control) => {
                 if (generation !== cameraGeneration) { control?.stop(); return; }
@@ -1782,6 +2453,9 @@ async function openBarcodeCamera(mode) {
         alert('No se pudo abrir la cámara: ' + (error.name === 'NotAllowedError' ? 'permite el acceso a la cámara en Chrome.' : error.message));
     }
 }
+
+// Al cargar la página, recuperar la sesión de Supabase antes de mostrar el acceso.
+restoreAuthSession();
 
 </script>
 </body>
