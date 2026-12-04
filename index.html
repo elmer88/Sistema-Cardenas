@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SISTEMA CARDENAS</title>
+<title>Importaciones Cárdenas</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
 <!-- ====================================== -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 
 <script>
  
@@ -301,17 +300,6 @@ td button {
     border-bottom:1px solid var(--line);
 }
 
-.customer-box {
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:14px;
-    margin:14px 0;
-}
-
-.customer-box h3 { margin-bottom:8px; }
-.customer-box small { display:block; line-height:1.45; }
-#salesScanMessage, #inventoryScanMessage { margin:4px 0 12px; }
-
 #receipt {
     display:none;
 }
@@ -373,6 +361,7 @@ td button {
 }
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 
 <body>
@@ -384,7 +373,7 @@ td button {
 <section id="login">
 <div class="panel login-box">
 
-<h1>PLATAFORMA DE VENTAS CARDENAS</h1>
+<h1>Importaciones Cárdenas</h1>
 <p class="muted">Sistema de gestión comercial</p>
 <h2>Iniciar sesión</h2>
 
@@ -484,31 +473,22 @@ Stock bajo (≤ 5)
 <div class="panel">
 <h2>Buscar productos</h2>
 
-<label for="salesBarcode">Escanear código de barras para vender</label>
-<input id="salesBarcode" inputmode="numeric" autocomplete="off"
-placeholder="Escanea aquí y presiona Enter"
-aria-label="Código de barras para venta">
-<button type="button" onclick="openBarcodeCamera('sales')">📷 Escanear con cámara</button>
-<p id="salesScanMessage" class="muted" role="status">El producto reconocido se agregará automáticamente al carrito. El lector debe funcionar como teclado y enviar Enter al terminar.</p>
-
 <input id="search"
-placeholder="Buscar por nombre o código"
+placeholder="Nombre o código"
 oninput="renderProducts()">
 
+<div class="panel" style="padding:12px;margin:12px 0">
+<label for="posScan">Lector de códigos de barras</label>
+<input id="posScan" placeholder="Escanea o escribe el código y presiona Enter" autocomplete="off" inputmode="none">
+<div class="actions"><button type="button" onclick="processScan('pos')">Leer código</button><button type="button" onclick="startCamera('pos')">Escanear con cámara</button><button type="button" class="red" onclick="stopCamera()">Detener cámara</button></div>
+<p id="posStatus" role="status" style="margin:8px 0;overflow-wrap:anywhere"></p>
+<div id="posReader" style="width:100%;max-width:420px"></div>
+</div>
 <div id="products" class="products"></div>
 </div>
 
 <div class="panel">
 <h2>Carrito de venta</h2>
-
-<div class="customer-box">
-<h3>Datos del cliente (opcionales)</h3>
-<label for="customerDni">DNI (8 dígitos)</label>
-<input id="customerDni" inputmode="numeric" maxlength="8" placeholder="DNI del cliente">
-<label for="customerName">Nombre y apellidos</label>
-<input id="customerName" maxlength="150" placeholder="Nombre completo del cliente">
-<small>Si el cliente no desea dar sus datos, deja ambos campos vacíos. La consulta automática del nombre por DNI requiere conectar una API autorizada; por ahora puedes escribir el nombre manualmente.</small>
-</div>
 
 <div class="table-wrap">
 <table>
@@ -546,14 +526,15 @@ COBRAR E IMPRIMIR
 <section id="inventoryPage" class="page" hidden>
 
 <div class="panel">
-<h2>Registrar producto / Ingresar mercadería</h2>
+<h2>Registrar producto</h2>
 
-<label for="inventoryBarcode">Escanear código para buscar o registrar</label>
-<input id="inventoryBarcode" inputmode="numeric" autocomplete="off"
-placeholder="Escanea el código y presiona Enter">
-<button type="button" onclick="openBarcodeCamera('inventory')">📷 Escanear con cámara</button>
-<p id="inventoryScanMessage" class="muted" role="status">Si el producto existe, completaremos sus datos. Si es nuevo, ingresa su información.</p>
-
+<div class="panel" style="padding:12px;margin:12px 0">
+<label for="invScan">Lector de códigos de barras</label>
+<input id="invScan" placeholder="Escanea o escribe el código y presiona Enter" autocomplete="off" inputmode="none">
+<div class="actions"><button type="button" onclick="processScan('inv')">Leer código</button><button type="button" onclick="startCamera('inv')">Escanear con cámara</button><button type="button" class="red" onclick="stopCamera()">Detener cámara</button></div>
+<p id="invStatus" role="status" style="margin:8px 0;overflow-wrap:anywhere"></p>
+<div id="invReader" style="width:100%;max-width:420px"></div>
+</div>
 <form id="productForm">
 
 <div class="layout">
@@ -571,7 +552,7 @@ placeholder="Precio S/" required>
 
 <input id="pstock" type="number"
 min="0" step="1"
-placeholder="Cantidad que ingresa" required>
+placeholder="Stock inicial" required>
 </div>
 
 </div>
@@ -625,12 +606,6 @@ Actualizar historial
 </div>
 
 <section id="receipt"></section>
-<dialog id="barcodeCameraDialog" style="width:min(92vw,480px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:inherit;padding:16px">
-<h3>Escanear código</h3>
-<video id="barcodeCameraVideo" autoplay muted playsinline style="width:100%;background:#000;border-radius:8px"></video>
-<p id="barcodeCameraStatus" role="status">Apunta la cámara al código de barras o QR.</p>
-<button type="button" onclick="closeBarcodeCamera()">Cerrar cámara</button>
-</dialog>
 
 <script>
 
@@ -697,67 +672,26 @@ function cells(row,values) {
 
 // ======================================
 // 13. CONFIGURACION DE INICIO DE SESION
-// CONEXION CON SUPABASE
 // ======================================
 
-$('username').placeholder = 'Correo electrónico';
-$('username').type = 'email';
-
-$('loginForm').onsubmit = async e => {
+$('loginForm').onsubmit = e => {
     e.preventDefault();
 
-    const correo = $('username').value.trim();
+    const usuario = $('username').value.trim().toLowerCase();
     const clave = $('password').value;
 
-    $('loginError').textContent = '';
-
-    if (!supabaseClient) {
-        $('loginError').textContent =
-            'Supabase no está configurado correctamente.';
-        return;
-    }
-
-    try {
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email: correo,
-                password: clave
-            });
-
-        if (error) {
-            $('loginError').textContent =
-                'Error de acceso: ' + error.message;
-            return;
-        }
-
+    if(usuario === USUARIO.toLowerCase() && clave === CONTRASENA) {
         $('login').hidden = true;
         $('app').hidden = false;
-
-        $('currentUser').textContent =
-            'Importaciones Cárdenas · ' + data.user.email;
-
+        $('currentUser').textContent = 'Importaciones Cárdenas · Usuario: ' + USUARIO;
         showPage('home');
-         await loadProductsFromSupabase();
-
-    } catch (error) {
-        $('loginError').textContent =
-            'Error de conexión con Supabase.';
+    } else {
+        $('loginError').textContent = 'Usuario o contraseña incorrectos.';
     }
 };
 
-// ======================================
-// CERRAR SESION
-// ======================================
-
-async function logout() {
-    closeBarcodeCamera();
-    if (supabaseClient) {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) {
-            alert('No se pudo cerrar la sesión: ' + error.message);
-            return;
-        }
-    }
+function logout() {
+    stopCamera();
     cart = [];
     $('app').hidden = true;
     $('login').hidden = false;
@@ -770,7 +704,7 @@ async function logout() {
 // ======================================
 
 function showPage(id) {
-    closeBarcodeCamera();
+    stopCamera();
     document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== id);
 
     document.querySelectorAll('nav button').forEach(b => {
@@ -785,9 +719,8 @@ function showPage(id) {
     })[id];
 
     renderAll();
-    // Dejar listo el campo del lector al entrar a cada módulo.
-    if (id === 'pos') $('salesBarcode').focus();
-    if (id === 'inventoryPage') $('inventoryBarcode').focus();
+    if(id === 'pos') $('posScan').focus();
+    if(id === 'inventoryPage') $('invScan').focus();
 }
 
 document.querySelectorAll('nav button').forEach(
@@ -796,215 +729,69 @@ document.querySelectorAll('nav button').forEach(
 
 // ======================================
 // 15. CONFIGURACION DE PRODUCTOS
-// CONEXION CON SUPABASE
 // ======================================
 
-// CARGAR PRODUCTOS DESDE SUPABASE
-
-async function loadProductsFromSupabase() {
-
-    if (!supabaseClient) {
-        alert('No hay conexión con Supabase.');
-        return;
-    }
-
-    try {
-
-        const { data, error } = await supabaseClient
-            .from('PRODUCTOS')
-            .select('id, NOMBRE, CATEGORIA, CODIGO, PRECIO, CANTIDAD, STOCK')
-            .order('id', { ascending: true });
-
-        if (error) throw error;
-
-        products = data.map(p => ({
-            id: p.id,
-            name: p.NOMBRE || '',
-            category: p.CATEGORIA || '',
-            code: p.CODIGO || '',
-            price: Number(p.PRECIO) || 0,
-            quantity: Number(p.CANTIDAD) || 0,
-            stock: Number(p.STOCK) || 0
-        }));
-
-        renderAll();
-
-    } catch(error) {
-
-        console.error('Error cargando productos:', error);
-
-        alert('No se pudieron cargar los productos: ' + error.message);
-    }
-}
-
-// REGISTRO DE PRODUCTOS E INGRESO DE MERCADERIA EN SUPABASE
-let editingExistingProductId = null;
-
-async function findInventoryProductByCode(code) {
-    const cleanCode = String(code || '').trim();
-    if (!cleanCode) return null;
-    const { data, error } = await supabaseClient
-        .from('PRODUCTOS')
-        .select('id, NOMBRE, CATEGORIA, CODIGO, PRECIO, CANTIDAD, STOCK')
-        .eq('CODIGO', cleanCode)
-        .maybeSingle();
-    if (error) throw error;
-    return data;
-}
-
-async function handleInventoryBarcode() {
-    const code = $('inventoryBarcode').value.trim();
-    if (!code) return;
-    if (!supabaseClient) return alert('No hay conexión con Supabase.');
-    try {
-        const p = await findInventoryProductByCode(code);
-        if (p) {
-            editingExistingProductId = p.id;
-            $('pname').value = p.NOMBRE || '';
-            $('pcode').value = p.CODIGO || code;
-            $('pcategory').value = p.CATEGORIA || '';
-            $('pprice').value = Number(p.PRECIO) || 0;
-            $('pstock').value = '';
-            $('inventoryScanMessage').textContent =
-                'Producto existente: ' + p.NOMBRE + '. Ingresa cuántas unidades llegaron; se sumarán al stock anterior.';
-            $('pstock').focus();
-        } else {
-            editingExistingProductId = null;
-            $('productForm').reset();
-            $('pcode').value = code;
-            $('inventoryScanMessage').textContent =
-                'Producto no registrado. Completa nombre, categoría, precio y cantidad recibida.';
-            $('pname').focus();
-        }
-    } catch (error) {
-        alert('No se pudo consultar el código: ' + error.message);
-    } finally {
-        $('inventoryBarcode').value = '';
-    }
-}
-
-$('inventoryBarcode').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); handleInventoryBarcode(); }
-});
-
-$('productForm').onsubmit = async e => {
+$('productForm').onsubmit = e => {
     e.preventDefault();
-    if (!supabaseClient) return alert('No hay conexión con Supabase.');
 
     const name = $('pname').value.trim();
     const code = $('pcode').value.trim();
     const category = $('pcategory').value.trim();
     const price = Number($('pprice').value);
-    const incoming = Number($('pstock').value);
+    const stock = Number($('pstock').value);
 
-    if (!name || !code || !Number.isFinite(price) || price < 0 ||
-        !Number.isInteger(incoming) || incoming <= 0) {
-        return alert('Completa nombre, código, precio válido y una cantidad recibida mayor que cero.');
+    if(!name || !code || !Number.isFinite(price) ||
+       price < 0 || !Number.isInteger(stock) || stock < 0) {
+        return alert('Datos inválidos.');
     }
 
-    const saveButton = $('productForm').querySelector('button[type="submit"], button:not([type])');
-    if (saveButton) saveButton.disabled = true;
-
-    try {
-        // Comprobar por código para evitar duplicados.
-        const existing = await findInventoryProductByCode(code);
-        if (existing) {
-            const { error } = await supabaseClient
-                .from('PRODUCTOS')
-                .update({
-                    NOMBRE: name,
-                    CATEGORIA: category || null,
-                    PRECIO: price,
-                    CANTIDAD: Number(existing.CANTIDAD || 0) + incoming,
-                    STOCK: Number(existing.STOCK || 0) + incoming
-                })
-                .eq('id', existing.id);
-            if (error) throw error;
-            alert('Producto existente actualizado. Se sumaron ' + incoming + ' unidades al stock.');
-        } else {
-            const { error } = await supabaseClient
-                .from('PRODUCTOS')
-                .insert({
-                    NOMBRE: name,
-                    CATEGORIA: category || null,
-                    CODIGO: code,
-                    PRECIO: price,
-                    CANTIDAD: incoming,
-                    STOCK: incoming
-                });
-            if (error) throw error;
-            alert('Producto nuevo registrado correctamente.');
-        }
-
-        editingExistingProductId = null;
-        $('productForm').reset();
-        $('inventoryScanMessage').textContent = 'Producto guardado correctamente.';
-        await loadProductsFromSupabase();
-    } catch (error) {
-        console.error('Error guardando producto:', error);
-        alert('No se pudo guardar el producto: ' + error.message);
-    } finally {
-        if (saveButton) saveButton.disabled = false;
+    if(products.some(p => p.code.toLowerCase() === code.toLowerCase())) {
+        const existing = products.find(p => p.code.toLowerCase() === code.toLowerCase());
+        if(!confirm('¿Agregar '+stock+' unidades al stock actual de '+existing.name+' ('+existing.stock+') y actualizar sus datos?')) return;
+        Object.assign(existing,{name,category,price,stock:existing.stock+stock});
+        saveData();
+        e.target.reset();
+        $('pstock').placeholder = 'Stock inicial';
+        $('invStatus').textContent = 'Ingreso registrado. Stock actual: '+existing.stock;
+        renderAll();
+        $('invScan').focus();
+        return;
     }
+
+    products.push({
+        id:Date.now()+Math.random(),
+        name,
+        code,
+        category,
+        price,
+        stock
+    });
+
+    saveData();
+    e.target.reset();
+    $('pstock').placeholder = 'Stock inicial';
+    $('invStatus').textContent = 'Producto registrado.';
+    renderAll();
+    $('invScan').focus();
 };
 
 // BUSCADOR DE PRODUCTOS
 
 function renderProducts() {
-
     const q = $('search').value.trim().toLowerCase();
-
     $('products').replaceChildren();
 
     products.filter(p =>
-        [p.name, p.code, p.category]
-            .some(v => String(v || '').toLowerCase().includes(q))
+        [p.name,p.code,p.category || ''].some(v => v.toLowerCase().includes(q))
     ).forEach(p => {
-
-        const b = btn(
-            p.name,
-            () => addToCart(p.id),
-            'product'
-        );
-
+        const b = btn(p.name,() => addToCart(p.id),'product');
         b.append(
-            el('span', money(p.price)),
-            el('small', p.code + ' · Stock: ' + p.stock)
+            el('span',money(p.price)),
+            el('small',p.code+' · Stock: '+p.stock)
         );
-
         $('products').append(b);
-
     });
-
 }
-
-// LECTOR DE CODIGOS PARA VENTAS (LECTOR TIPO TECLADO USB/BLUETOOTH)
-async function handleSalesBarcode() {
-    const code = $('salesBarcode').value.trim();
-    if (!code) return;
-    const p = products.find(x => String(x.code).trim() === code);
-    $('salesBarcode').value = '';
-    if (!p) {
-        $('salesScanMessage').textContent = 'ERROR: Este producto no está registrado en el inventario.';
-        alert('Producto no reconocido: este producto no está registrado en el inventario.');
-        $('salesBarcode').focus();
-        return;
-    }
-    const current = cart.find(x => x.id === p.id);
-    if (p.stock <= (current?.quantity || 0)) {
-        $('salesScanMessage').textContent = 'Stock insuficiente para ' + p.name + '.';
-        alert('Stock insuficiente: ' + p.name);
-        $('salesBarcode').focus();
-        return;
-    }
-    addToCart(p.id);
-    $('salesScanMessage').textContent = 'Producto reconocido: ' + p.name + '. Agregado al carrito correctamente.';
-    $('salesBarcode').focus();
-}
-
-$('salesBarcode').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); handleSalesBarcode(); }
-});
 
 // ======================================
 // 16. CONFIGURACION DEL CARRITO
@@ -1071,120 +858,55 @@ function renderCart() {
 }
 
 // ======================================
- // 17. CONFIGURACION DE VENTAS
- // CONEXION REAL CON SUPABASE
- // ======================================
+// 17. CONFIGURACION DE VENTAS
+// ======================================
 
-async function finishSale() {
-
-    if (!supabaseClient) {
-        return alert('No hay conexión con Supabase.');
-    }
-
-    if (!cart.length) {
+function finishSale() {
+    if(!cart.length) {
         return alert('El carrito está vacío.');
     }
 
-    // VERIFICAR STOCK DISPONIBLE
-
-    if (cart.some(i => {
-        const p = products.find(x => x.id === i.id);
-        return !p || p.stock < i.quantity;
-    })) {
+    if(cart.some(i => !products.find(p => p.id === i.id && p.stock >= i.quantity))) {
         return alert('Stock insuficiente.');
     }
 
-    if (!confirm('¿Confirmas registrar la venta?')) {
-        return;
-    }
+    if(!confirm('¿Confirmas registrar la venta?')) return;
 
-    const boton = document.querySelector(
-        '#pos .green'
-    );
+    const details = cart.map(i => {
+        const p = products.find(x => x.id === i.id);
 
-    if (boton) boton.disabled = true;
-
-    try {
-
-        // PREPARAR PRODUCTOS DEL CARRITO
-
-        const detalles = cart.map(item => ({
-            id: item.id,
-            quantity: item.quantity
-        }));
-
-        // REGISTRAR VENTA Y DESCONTAR STOCK
-        // TODO SE EJECUTA EN SUPABASE
-
-        const { data, error } = await supabaseClient.rpc(
-            'registrar_venta',
-            {
-                p_detalles: detalles,
-                p_cliente_dni: $('customerDni').value.trim() || null,
-                p_cliente_nombre: $('customerName').value.trim() || null
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data || !data.id) {
-            throw new Error(
-                'Supabase no devolvió los datos de la venta.'
-            );
-        }
-
-        // ADAPTAR DATOS PARA EL TICKET
-
-        const venta = {
-            id: data.id,
-            date: data.fecha,
-            total: Number(data.total),
-            clienteDni: data.cliente_dni || $('customerDni').value.trim(),
-            clienteNombre: data.cliente_nombre || $('customerName').value.trim(),
-            details: (data.detalles || []).map(d => ({
-                name: d.name,
-                code: d.code,
-                price: Number(d.price),
-                quantity: Number(d.quantity),
-                subtotal: Number(d.subtotal)
-            }))
+        return {
+            name:p.name,
+            code:p.code,
+            price:p.price,
+            quantity:i.quantity,
+            subtotal:p.price*i.quantity
         };
+    });
 
-        // VACIAR CARRITO
+    const sale = {
+        id:Math.max(0,...sales.map(s => Number(s.id) || 0))+1,
+        date:new Date().toISOString(),
+        details,
+        total:details.reduce((s,d) => s+d.subtotal,0)
+    };
 
-        cart = [];
-        $('customerDni').value = '';
-        $('customerName').value = '';
+    // DESCONTAR STOCK
 
-        // ACTUALIZAR PRODUCTOS DESDE SUPABASE
+    cart.forEach(i => {
+        products.find(p => p.id === i.id).stock -= i.quantity;
+    });
 
-        await loadProductsFromSupabase();
+    // GUARDAR VENTA
 
-        renderAll();
+    sales.unshift(sale);
+    saveData();
 
-        // IMPRIMIR TICKET
-
-        printSale(venta);
-
-        alert(
-            '¡Venta registrada correctamente en Supabase!'
-        );
-
-    } catch (error) {
-
-        console.error('Error registrando venta:', error);
-
-        alert(
-            'No se pudo registrar la venta: ' +
-            error.message
-        );
-
-    } finally {
-
-        if (boton) boton.disabled = false;
-
-    }
+    cart = [];
+    renderAll();
+    printSale(sale);
 }
+
 // ======================================
 // 18. CONFIGURACION DE INVENTARIO
 // ======================================
@@ -1195,7 +917,7 @@ function renderInventory() {
     products.forEach(p => {
         const tr = el('tr');
 
-        cells(tr, [
+        cells(tr,[
             p.name,
             p.code,
             p.category || '',
@@ -1203,335 +925,88 @@ function renderInventory() {
             p.stock
         ]);
 
-        if (p.stock <= STOCK_MINIMO) {
+        if(p.stock <= STOCK_MINIMO) {
             tr.lastChild.className = 'low';
         }
 
         const td = el('td');
 
         td.append(
+            btn('Editar',() => {
+                const price = prompt('Nuevo precio:',p.price);
+                if(price === null) return;
 
-            // EDITAR PRODUCTO EN SUPABASE
+                const stock = prompt('Nuevo stock:',p.stock);
+                if(stock === null) return;
 
-            btn('Editar', async () => {
-
-                const price = prompt('Nuevo precio:', p.price);
-                if (price === null) return;
-
-                const stock = prompt('Nuevo stock:', p.stock);
-                if (stock === null) return;
-
-                if (!price.trim() || !stock.trim() ||
-                    !Number.isFinite(+price) || +price < 0 ||
-                    !Number.isInteger(+stock) || +stock < 0) {
+                if(!price.trim() || !stock.trim() ||
+                   !Number.isFinite(+price) || +price < 0 ||
+                   !Number.isInteger(+stock) || +stock < 0) {
                     return alert('Datos inválidos.');
                 }
 
-                if (!supabaseClient) {
-                    return alert('No hay conexión con Supabase.');
-                }
+                p.price = +price;
+                p.stock = +stock;
 
-                try {
-
-                    const { data, error } = await supabaseClient
-                        .from('PRODUCTOS')
-                        .update({
-                            PRECIO: Number(price),
-                            STOCK: Number(stock)
-                        })
-                        .eq('id', p.id)
-                        .select('id');
-
-                    if (error) throw error;
-
-                    if (!data || data.length === 0) {
-                        throw new Error(
-                            'No se pudo actualizar. Verifica los permisos.'
-                        );
-                    }
-
-                    await loadProductsFromSupabase();
-
-                    saveData();
-
-                    alert('Producto actualizado correctamente.');
-
-                } catch (error) {
-
-                    console.error('Error al editar:', error);
-                    alert('No se pudo editar: ' + error.message);
-
-                }
+                saveData();
+                renderAll();
             }),
 
-            // ELIMINAR PRODUCTO EN SUPABASE
-
-            btn('Eliminar', async () => {
-
-                if (!confirm('¿Eliminar '+p.name+'?')) return;
-
-                if (!supabaseClient) {
-                    return alert('No hay conexión con Supabase.');
-                }
-
-                try {
-
-                    const { data, error } = await supabaseClient
-                        .from('PRODUCTOS')
-                        .delete()
-                        .eq('id', p.id)
-                        .select('id');
-
-                    if (error) throw error;
-
-                    if (!data || data.length === 0) {
-                        throw new Error(
-                            'No se eliminó el producto. Verifica los permisos en Supabase.'
-                        );
-                    }
-
+            btn('Eliminar',() => {
+                if(confirm('¿Eliminar '+p.name+'?')) {
                     products = products.filter(x => x.id !== p.id);
                     cart = cart.filter(x => x.id !== p.id);
-
                     saveData();
-
-                    await loadProductsFromSupabase();
-
-                    alert('Producto eliminado correctamente.');
-
-                } catch (error) {
-
-                    console.error('Error al eliminar:', error);
-                    alert('No se pudo eliminar: ' + error.message);
-
+                    renderAll();
                 }
-
-            }, 'red')
+            },'red')
         );
 
         tr.append(td);
         $('inventory').append(tr);
     });
 }
+
 // ======================================
 // 19. CONFIGURACION DE REPORTES
 // ======================================
 
-let consultaHistorial = 0;
-
-async function renderHistory() {
-    const consulta = ++consultaHistorial;
-    const history = $('history');
-    history.replaceChildren();
-
-    if ($('app').hidden) return;
+function renderHistory() {
+    $('history').replaceChildren();
 
     $('allMoney').textContent =
-        'Consultando historial de ventas...';
+        'Total histórico: ' +
+        money(sales.reduce((a,s) => a+s.total,0));
 
-    function mostrarTabla(ventas, titulo) {
-        const panel = el('div');
-        panel.append(el('h2', titulo));
-
-        const filtros = el('div');
-        filtros.style.cssText =
-            'display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;';
-
-        const buscar = el('input');
-        buscar.type = 'search';
-        buscar.placeholder = 'Buscar venta, cliente o DNI';
-
-        const desde = el('input');
-        desde.type = 'date';
-
-        const hasta = el('input');
-        hasta.type = 'date';
-
-        filtros.append(
-            buscar,
-            el('span', 'Desde:'),
-            desde,
-            el('span', 'Hasta:'),
-            hasta
-        );
-
-        const resumen = el('p');
-        const contenedor = el('div');
-        contenedor.style.overflowX = 'auto';
-
-        const tabla = el('table');
-        tabla.style.cssText =
-            'width:100%;min-width:700px;border-collapse:collapse;';
-
-        const encabezado = el('thead');
-        const fila = el('tr');
-
-        [
-            'Venta',
-            'Fecha y hora',
-            'Cliente',
-            'DNI',
-            'Total',
-            'Acciones'
-        ].forEach(t => fila.append(el('th', t)));
-
-        encabezado.append(fila);
-
-        const cuerpo = el('tbody');
-
-        tabla.append(encabezado, cuerpo);
-        contenedor.append(tabla);
-        panel.append(filtros, resumen, contenedor);
-
-        function actualizarTabla() {
-            cuerpo.replaceChildren();
-
-            const texto = buscar.value
-                .trim().toLowerCase();
-
-            const resultado = ventas.filter(v => {
-                const fecha = new Date(v.date);
-
-                const coincide = [
-                    v.id,
-                    v.clienteNombre || 'Cliente general',
-                    v.clienteDni || ''
-                ].join(' ').toLowerCase().includes(texto);
-
-                const inicio = desde.value
-                    ? new Date(desde.value + 'T00:00:00')
-                    : null;
-
-                const fin = hasta.value
-                    ? new Date(hasta.value + 'T23:59:59.999')
-                    : null;
-
-                return coincide &&
-                    (!inicio || fecha >= inicio) &&
-                    (!fin || fecha <= fin);
-            });
-
-            resumen.textContent =
-                resultado.length + ' ventas | Total: ' +
-                money(resultado.reduce(
-                    (a, v) => a + Number(v.total), 0
-                ));
-
-            resultado.forEach(v => {
-                const tr = el('tr');
-
-                cells(tr, [
-                    '#' + v.id,
-                    new Date(v.date).toLocaleString('es-PE'),
-                    v.clienteNombre || 'Cliente general',
-                    v.clienteDni || '-',
-                    money(v.total)
-                ]);
-
-                const acciones = el('td');
-
-                const detalle = el('tr');
-                detalle.hidden = true;
-
-                const contenido = el('td');
-                contenido.colSpan = 6;
-
-                const lista = el('ul');
-
-                (v.details || []).forEach(d => {
-                    lista.append(el('li',
-                        d.name + ' × ' + d.quantity +
-                        ' = ' + money(d.subtotal)
-                    ));
-                });
-
-                contenido.append(lista);
-                detalle.append(contenido);
-
-                acciones.append(
-                    btn('Detalles', () => {
-                        detalle.hidden = !detalle.hidden;
-                    })
-                );
-
-                if (v.details && v.details.length) {
-                    acciones.append(
-                        btn('Reimprimir', () => printSale(v))
-                    );
-                }
-
-                tr.append(acciones);
-                cuerpo.append(tr, detalle);
-            });
-        }
-
-        filtros.append(
-            btn('Limpiar', () => {
-                buscar.value = '';
-                desde.value = '';
-                hasta.value = '';
-                actualizarTabla();
-            })
-        );
-
-        buscar.oninput = actualizarTabla;
-        desde.onchange = actualizarTabla;
-        hasta.onchange = actualizarTabla;
-
-        actualizarTabla();
-        history.append(panel);
+    if(!sales.length) {
+        $('history').textContent = 'Todavía no hay ventas.';
     }
 
-    try {
-        const { data, error } = await supabaseClient
-            .from('historial_ventas')
-            .select(
-                'id, fecha, total_ventas, detalles, cliente_dni, cliente_nombre'
-            )
-            .order('fecha', { ascending: false });
+    sales.forEach(s => {
+        const box = el('div');
+        box.className = 'sale';
 
-        if (consulta !== consultaHistorial) return;
-        if (error) throw error;
+        box.append(
+            el('h3','Venta N.º '+s.id),
+            el('p',new Date(s.date).toLocaleString('es-PE')),
+            el('strong',money(s.total))
+        );
 
-        const ventasNube = (data || []).map(s => {
-            let detalles = s.detalles;
+        const ul = el('ul');
 
-            if (typeof detalles === 'string') {
-                try {
-                    detalles = JSON.parse(detalles);
-                } catch {
-                    detalles = [];
-                }
-            }
-
-            return {
-                id: s.id,
-                date: s.fecha,
-                total: Number(s.total_ventas),
-                clienteDni: s.cliente_dni || '',
-                clienteNombre: s.cliente_nombre || '',
-                details: Array.isArray(detalles)
-                    ? detalles : []
-            };
+        s.details.forEach(d => {
+            ul.append(
+                el('li',d.name+' × '+d.quantity+' = '+money(d.subtotal))
+            );
         });
 
-        $('allMoney').textContent =
-            'Total en Supabase: ' +
-            money(ventasNube.reduce(
-                (a, s) => a + s.total, 0
-            ));
-
-        mostrarTabla(
-            ventasNube,
-            'Historial de ventas'
+        box.append(
+            ul,
+            btn('Reimprimir',() => printSale(s))
         );
 
-    } catch (error) {
-        if (consulta !== consultaHistorial) return;
-
-        $('allMoney').textContent =
-            'Error de conexion: ' + error.message;
-    }
+        $('history').append(box);
+    });
 }
 
 // ======================================
@@ -1546,9 +1021,7 @@ function printSale(s) {
     r.replaceChildren(
         el('h2', NOMBRE_NEGOCIO),
         el('p', 'Ticket interno N.º ' + s.id),
-        el('p', new Date(s.date).toLocaleString('es-PE')),
-        el('p', s.clienteNombre ? 'Cliente: ' + s.clienteNombre : 'Cliente general'),
-        el('p', s.clienteDni ? 'DNI: ' + s.clienteDni : '')
+        el('p', new Date(s.date).toLocaleString('es-PE'))
     );
 
     const table = el('table');
@@ -1577,79 +1050,23 @@ function printSale(s) {
 // 21. CONFIGURACION DE INDICADORES
 // ======================================
 
-let consultaIndicadores = 0;
+function renderDashboard() {
+    const hoy = new Date().toLocaleDateString('es-PE');
 
-async function renderDashboard() {
+    const ventasHoy = sales.filter(s =>
+        new Date(s.date).toLocaleDateString('es-PE') === hoy
+    );
 
-    const consulta = ++consultaIndicadores;
+    $('todayMoney').textContent = money(
+        ventasHoy.reduce((total, s) => total + s.total, 0)
+    );
 
     $('productCount').textContent = products.length;
+    $('todayCount').textContent = ventasHoy.length;
 
     $('lowCount').textContent = products.filter(
         p => p.stock <= STOCK_MINIMO
     ).length;
-
-    if ($('app').hidden) return;
-
-    try {
-
-        const hoy = new Date().toLocaleDateString(
-            'sv-SE',
-            { timeZone: 'America/Lima' }
-        );
-
-        const inicio = new Date(
-            hoy + 'T00:00:00-05:00'
-        );
-
-        const fin = new Date(
-            inicio.getTime() + 86400000
-        );
-
-        let total = 0;
-        let cantidad = 0;
-        let offset = 0;
-
-        while (true) {
-
-            const { data, error } = await supabaseClient
-                .from('historial_ventas')
-                .select('id, total_ventas')
-                .gte('fecha', inicio.toISOString())
-                .lt('fecha', fin.toISOString())
-                .order('id', { ascending: true })
-                .range(offset, offset + 499);
-
-            if (consulta !== consultaIndicadores ||
-                $('app').hidden) return;
-
-            if (error) throw error;
-
-            if (!data || !data.length) break;
-
-            total += data.reduce(
-                (a, s) => a + Number(s.total_ventas), 0
-            );
-
-            cantidad += data.length;
-            offset += data.length;
-
-        }
-
-        $('todayMoney').textContent = money(total);
-        $('todayCount').textContent = cantidad;
-
-    } catch (error) {
-
-        if (consulta !== consultaIndicadores) return;
-
-        console.error('Error en indicadores:', error);
-
-        $('todayMoney').textContent = 'Error';
-        $('todayCount').textContent = '-';
-
-    }
-
 }
 
 // ======================================
@@ -1668,71 +1085,111 @@ function renderAll() {
 // 23. INICIALIZACION DEL SISTEMA
 // ======================================
 
-renderAll();
 
-// ======================================
-// 24. ESCANEO CON CAMARA (HTTPS)
-// ======================================
-let cameraControls = null;
-let cameraGeneration = 0;
-function closeBarcodeCamera() {
+// Lector USB (modo teclado con Enter) y cámara: una lectura por activación.
+let camera = null, cameraQueue = Promise.resolve(), cameraGeneration = 0;
+function scanStatus(mode, message, error=false) {
+    const node = $(mode+'Status');
+    node.textContent = message;
+    node.style.color = error ? '#f87171' : '#34d399';
+}
+function processScan(mode, value) {
+    const input = $(mode+'Scan');
+    const code = String(value ?? input.value).trim();
+    if(!code) return;
+    input.value = '';
+    const p = products.find(x => String(x.code).toLowerCase() === code.toLowerCase());
+    if(mode === 'pos') {
+        if(!p) scanStatus(mode,'Producto no registrado en el inventario: '+code,true);
+        else if(p.stock <= (cart.find(x => x.id === p.id)?.quantity || 0)) scanStatus(mode,'Stock insuficiente: '+p.name,true);
+        else {
+            addToCart(p.id);
+            scanStatus(mode,p.name+' agregado. Cantidad: '+cart.find(x => x.id === p.id).quantity);
+        }
+        input.focus();
+    } else {
+        $('productForm').reset();
+        $('pcode').value = p ? p.code : code;
+        $('pstock').placeholder = p ? 'Cantidad que ingresa' : 'Stock inicial';
+        if(p) {
+            $('pname').value = p.name;
+            $('pcategory').value = p.category || '';
+            $('pprice').value = p.price;
+            scanStatus(mode,'Producto existente. Stock actual: '+p.stock+'. Ingresa la cantidad adicional y guarda.');
+            $('pstock').focus();
+        } else {
+            scanStatus(mode,'Código nuevo. Completa los datos y guarda el producto.');
+            $('pname').focus();
+        }
+    }
+}
+for(const mode of ['pos','inv']) {
+    $(mode+'Scan').addEventListener('keydown', e => {
+        if(e.key === 'Enter') { e.preventDefault(); processScan(mode); }
+    });
+}
+async function releaseCamera() {
+    if(!camera) return;
+    const reader = camera;
+    try { if(reader.isScanning) await reader.stop(); } catch(e) { console.warn(e); }
+    try { reader.clear(); } catch(e) { console.warn(e); }
+    camera = null;
+}
+function stopCamera() {
     cameraGeneration++;
-    if (cameraControls) { cameraControls.stop(); cameraControls = null; }
-    const video = $('barcodeCameraVideo');
-    if (video.srcObject) {
-        video.srcObject.getTracks().forEach(track => track.stop());
-        video.srcObject = null;
-    }
-    if ($('barcodeCameraDialog').open) $('barcodeCameraDialog').close();
+    cameraQueue = cameraQueue.then(releaseCamera,releaseCamera);
+    return cameraQueue;
 }
-$('barcodeCameraDialog').addEventListener('cancel', event => {
-    event.preventDefault(); closeBarcodeCamera();
-});
-window.addEventListener('pagehide', closeBarcodeCamera);
-async function openBarcodeCamera(mode) {
-    if ($('app').hidden) return;
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-        return alert('Abre el enlace HTTPS de Netlify en Chrome y permite el acceso a la cámara.');
-    }
-    if (!window.ZXingBrowser?.BrowserMultiFormatReader) {
-        return alert('No se pudo cargar el lector de cámara. Revisa tu conexión a internet.');
-    }
-    closeBarcodeCamera();
-    const generation = cameraGeneration;
-    const dialog = $('barcodeCameraDialog');
-    const status = $('barcodeCameraStatus');
-    status.textContent = 'Apunta la cámara al código de barras o QR.';
-    dialog.showModal();
-    const reader = new ZXingBrowser.BrowserMultiFormatReader();
-    let accepted = false;
-    try {
-        const controls = await reader.decodeFromConstraints(
-            { audio: false, video: { facingMode: { ideal: 'environment' } } },
-            $('barcodeCameraVideo'),
-            (result, error, control) => {
-                if (generation !== cameraGeneration) { control?.stop(); return; }
-                if (!result || accepted) return;
+function startCamera(mode) {
+    const generation = ++cameraGeneration;
+    cameraQueue = cameraQueue.then(async () => {
+        await releaseCamera();
+        if(generation !== cameraGeneration) return;
+        if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            return scanStatus(mode,'Abre el enlace HTTPS de Netlify en Chrome y permite el acceso a la cámara.',true);
+        }
+        if(typeof Html5Qrcode === 'undefined') return scanStatus(mode,'No se cargó la biblioteca del escáner. Revisa Internet.',true);
+        let accepted = false;
+        try {
+            // Priorizar formatos comerciales y mantener compatibilidad con QR.
+            const F = Html5QrcodeSupportedFormats;
+            camera = new Html5Qrcode(mode+'Reader', {
+                formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E,
+                    F.CODE_128, F.CODE_39, F.CODE_93, F.ITF, F.CODABAR,
+                    F.QR_CODE, F.DATA_MATRIX, F.PDF_417, F.AZTEC,
+                    F.MAXICODE, F.RSS_14, F.RSS_EXPANDED, F.UPC_EAN_EXTENSION]
+                    .filter(v => v !== undefined),
+                useBarCodeDetectorIfSupported: true
+            });
+            await camera.start({facingMode:'environment'}, {
+                fps: 15,
+                qrbox: (w,h) => ({width: Math.floor(w*0.9), height: Math.floor(h*0.85)})
+            }, decoded => {
+                if(accepted || generation !== cameraGeneration) return;
                 accepted = true;
-                const code = result.getText();
-                control?.stop();
-                closeBarcodeCamera();
-                if (mode === 'sales') {
-                    $('salesBarcode').value = code;
-                    handleSalesBarcode();
-                } else {
-                    $('inventoryBarcode').value = code;
-                    handleInventoryBarcode();
-                }
+                stopCamera();
+                processScan(mode,decoded);
+            }, () => {});
+            if(generation === cameraGeneration && !accepted) {
+                // El enfoque continuo es opcional: no bloquear equipos incompatibles.
+                try {
+                    const caps = camera.getRunningTrackCapabilities();
+                    if(caps.focusMode?.includes('continuous')) {
+                        await camera.applyVideoConstraints({advanced:[{focusMode:'continuous'}]});
+                    }
+                } catch(e) { console.debug('Enfoque automático no configurable', e); }
+                if(generation === cameraGeneration && !accepted) scanStatus(mode,'Apunta al código. Para otra lectura, vuelve a activar la cámara.');
             }
-        );
-        if (generation !== cameraGeneration) controls.stop();
-        else cameraControls = controls;
-    } catch (error) {
-        if (generation !== cameraGeneration) return;
-        closeBarcodeCamera();
-        alert('No se pudo abrir la cámara: ' + (error.name === 'NotAllowedError' ? 'permite el acceso a la cámara en Chrome.' : error.message));
-    }
+        } catch(e) {
+            await releaseCamera();
+            if(generation === cameraGeneration) scanStatus(mode,'No se pudo iniciar la cámara. Revisa permisos de Chrome y HTTPS. '+(e?.message || String(e)),true);
+        }
+    }).catch(e => scanStatus(mode,String(e),true));
+    return cameraQueue;
 }
+window.addEventListener('pagehide', () => { stopCamera(); });
+
+renderAll();
 
 </script>
 </body>
