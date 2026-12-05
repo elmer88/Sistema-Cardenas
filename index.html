@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Importaciones Cárdenas | V5 Cyber Neon</title>
+<title>IMPORTACIONES CÁRDENAS — V5.8 COBRO COMPACTO</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
@@ -717,80 +717,70 @@ td button {
 }
 
 
-/* V5 CYBER NEON — diseño visual inspirado en la referencia */
-@media screen {
-:root{--bg:#071120;--panel:#0d1a2c;--panel-2:#10243c;--blue:#24d9f5;--green:#21e0dc;--muted:#9aafc7;--line:rgba(94,158,205,.23);--accent:#ffc36b;color-scheme:dark}
-body{background:radial-gradient(ellipse at 80% 100%,#103353 0%,transparent 55%),#071120;color:#eff6ff;font-size:14px}
-#app{grid-template-columns:220px minmax(0,1fr);align-items:start}
-aside{position:sticky;top:0;min-height:100vh;background:linear-gradient(165deg,#0d1c30,#081423);padding:22px 12px}
-.brand{display:flex;gap:10px;align-items:center;font-size:14px;letter-spacing:.035em;margin:0 0 30px;color:var(--blue);padding:0}
-.brand-symbol{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #23c8e4;border-radius:12px;background:#103247;font-size:17px;font-weight:900}
-.brand small{display:block;font-size:8px;letter-spacing:.08em;margin-top:5px;font-weight:700}
-.nav-label{font-size:10px;letter-spacing:.12em;color:var(--muted);padding:0 10px 10px;font-weight:750}
-nav{gap:8px}nav button{padding:12px 11px;font-size:13px;color:#d5e4f5;background:#11243a;border-color:#1a344e}
-nav button.active{color:var(--blue);border-color:#2595b6;background:#12324b;box-shadow:inset 3px 0 var(--blue)}
-main{padding:20px;max-width:1800px;width:100%}
-header{padding:0 0 14px;margin-bottom:16px}header h1{font-size:21px;margin:0 0 3px}
-.panel,.metric{background:linear-gradient(150deg,#10243a,#0b192c 60%,#0c2038);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 10px 28px #020a1460}
-h2{color:#f2f7ff}input,select{background:#081727;border-color:#29465e;color:#f2f7ff}
-button{background:linear-gradient(115deg,#20e0ed,#159cf0);color:#04172a;border-radius:9px}
-button.green{background:linear-gradient(115deg,#28f0ef,#24b1fb);color:#052035}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
-#pos>.layout{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:14px;align-items:start}
-.pos-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px;flex-wrap:wrap}
-.pos-heading h2{margin:0 0 4px;font-size:18px}
-.catalog-status{border:1px solid #36536b;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
-.catalog-status[data-state=ok]{color:#3be7d5;border-color:#27a9a8}.catalog-status[data-state=error]{color:#ff9c9c;border-color:#a94f56}
-#pos #salesScanMessage{font-size:11px;line-height:1.35;min-height:28px}
-#pos label{font-size:12px;color:#c8d8ea}
-#pos #search{margin:8px 0 0}
-#pos .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:65vh;overflow:auto;padding:2px 2px 8px}
-#pos .product{min-height:117px;display:flex;align-items:stretch;gap:10px;padding:12px;background:linear-gradient(145deg,#102942,#102039);color:#eff8ff;border:1px solid #23516e;border-radius:12px;text-align:left;white-space:normal;min-width:0}
-#pos .product:hover{border-color:#29d7f3;background:#13324d}
-.product-meta,.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
-#pos .product small{margin:0;font-size:11px;color:#b8d3e8;overflow-wrap:anywhere}
-#pos .product .product-code{background:#183650;border-radius:5px;padding:3px 6px}
-#pos .product .low{color:var(--accent)}
-.product-name{font-size:14px;overflow-wrap:anywhere}
-#pos .product span{margin:0}
-#pos .product .product-price{font-size:16px;font-weight:850;color:var(--green)}
-#pos .product .product-add{font-size:11px;font-weight:750;border:1px solid #20c4e7;background:#123c54;color:#47e9ff;padding:5px 7px;border-radius:7px}
-#pos .table-wrap{border:1px solid #223d57;max-height:37vh;overflow:auto;background:#091728}
-#pos th{background:#102339;position:sticky;top:0;z-index:1;font-size:10px;white-space:nowrap}
-#pos td,#pos th{padding:9px 6px}
-#pos td:first-child{min-width:90px;overflow-wrap:anywhere}
-#pos td:first-child strong{font-size:12px;display:block}
-#pos td:first-child small{display:block;color:var(--green);font-size:11px;margin-top:3px}
-#pos td:nth-child(3){white-space:nowrap;font-weight:750;color:var(--green);font-size:12px}
-#pos td:last-child{white-space:nowrap}
-#pos td button{min-width:23px;padding:4px 6px;font-size:12px;margin:1px;background:#173951;color:#bdefff;border:1px solid #2d6480}
-#pos td button.red{background:#542733;color:#ffced4;border-color:#81434f}
-.customer-box{background:#0a192a;border-color:#243e56;padding:12px;margin:12px 0}
-.customer-details summary{cursor:pointer;font-weight:750;font-size:13px;color:#dceeff}
-.customer-details[open] summary{margin-bottom:8px}
-.ticket-summary{margin:14px 0 10px;padding:12px;background:linear-gradient(130deg,#11324b,#0b233c);border:1px solid #285776;border-radius:12px}
-.ticket-units{display:flex;justify-content:space-between;color:#adc6dc;font-size:12px}
-#pos .total{margin:10px 0 0;padding-top:10px;border-top:1px solid #2b4e65;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;color:#eaf8ff;font-size:13px}
-#pos .total strong{color:var(--green);font-size:23px;white-space:nowrap}
-#pos .payment-box{margin:10px 0}#pos .payment-box h3{margin-bottom:4px}#pos .payment-box select{margin:4px 0;min-height:38px;padding:7px 10px}
-#pos .payment-confirm-row{margin:7px 0;line-height:1.3}
-#pos .actions{display:grid;grid-template-columns:1fr;gap:7px}
-#pos .actions .green{font-size:13px;min-height:43px}
-#pos .actions button:not(.green){background:#142a41;color:#dceeff;border-color:#294963;padding:7px}
-.empty-state{color:var(--muted)!important;padding:18px 10px!important;text-align:center;grid-column:1/-1;font-size:13px;font-weight:400!important}
-@media(min-width:1050px){#pos>.layout>.panel:last-child{position:sticky;top:12px}}
-@media(max-width:1050px){#app{grid-template-columns:175px minmax(0,1fr)}main{padding:14px}#pos>.layout{grid-template-columns:minmax(0,1fr)}#pos .products{max-height:52vh}}
-@media(max-width:650px){#app{grid-template-columns:1fr}aside{position:static;min-height:0;padding:12px}.brand{margin:0 0 10px}.nav-label{display:none}nav{grid-template-columns:1fr 1fr}nav button{font-size:12px;padding:9px}main{padding:10px}.panel{padding:12px}#pos .products{max-height:48vh}.pos-heading h2{font-size:16px}#pos .product{padding:8px}.product-name{font-size:12px}#pos .product .product-price{font-size:14px}.quick{grid-template-columns:1fr}}
-@media(max-width:360px){#pos .products{grid-template-columns:1fr}#pos .total strong{font-size:19px}}
-}
+/* Impresion de reportes en la misma pagina: independiente del ticket. */
+#dashboardPrintReport { display:none; }
 @media print {
-#receipt{font:12px/1.4 Arial,sans-serif;color:#000}
-#receipt h2,#receipt h3{color:#000;text-align:center;margin:8px 0}
-#receipt p{margin:5px 0}
-#receipt table{font-size:11px;color:#000}
-#receipt table td{padding:5px 2px}
-#receipt h3{border-top:1px dashed #333;padding-top:8px}
+    #authLoading, #dashboardDetailDialog, #barcodeCameraDialog { display:none!important; }
+    body.print-dashboard-report #receipt { display:none!important; }
+    body.print-dashboard-report #dashboardPrintReport {
+        display:block!important; color:#17212b; background:#fff;
+        font:12px/1.4 Arial,sans-serif;
+    }
+    #dashboardPrintReport h1, #dashboardPrintReport h2 { color:#17212b; }
+    #dashboardPrintReport .report-date { color:#526273; }
+    #dashboardPrintReport table { margin-top:18px; }
+    #dashboardPrintReport th, #dashboardPrintReport td {
+        color:#17212b; border:1px solid #cbd5df; padding:9px; text-align:left;
+    }
+    #dashboardPrintReport th { background:#edf2f6; }
+    #dashboardPrintReport thead { display:table-header-group; }
+    #dashboardPrintReport tr { break-inside:avoid; }
 }
+
+/* Cobro rápido y ticket Cyber Neon */
+#pos>.layout {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+#pos .product {border-color:rgba(56,189,248,.23)}
+#pos .product:hover {border-color:#22d3ee}
+#pos .total {padding:15px;border:1px solid var(--line);border-radius:12px;background:#101e32;color:#22d3ee}
+#checkoutDialog {width:min(94vw,620px);border:2px solid #22d3ee;background:linear-gradient(145deg,#0b1527,#10233a);box-shadow:0 0 40px #22d3ee22;max-height:90dvh}
+#checkoutDialog h2 {color:#22d3ee;font-size:23px}
+.checkout-total {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:#172b43;border:1px solid #36516b;border-radius:14px;margin-bottom:8px}
+.checkout-total strong {font-size:clamp(24px,5vw,34px);color:#22d3ee;white-space:nowrap}
+#checkoutFields {border:0;margin:0;padding:0;min-width:0}
+#checkoutDialog .customer-box {margin:10px 0;padding:12px;background:#0b1729}
+.checkout-methods {display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.checkout-methods button {flex:1 1 30%;background:#182b43;border:1px solid #36516b;color:#e2e8f0;padding:10px 6px}
+.checkout-methods button[aria-pressed="true"] {border:2px solid #22d3ee;background:#13384b;color:#bffaff}
+.checkout-confirm {width:100%;background:linear-gradient(90deg,#22d3ee,#38bdf8)!important;color:#061220!important}
+#checkoutStatus {color:#fbbf24;margin:8px 0;font-size:13px}
+#checkoutDialog button:disabled {opacity:.55;cursor:not-allowed;transform:none}
+@media(max-width:900px){#pos>.layout {grid-template-columns:1fr}}
+@media print {#checkoutDialog {display:none!important} #receipt h2,#receipt h3,#receipt table th {color:#000;background:#fff}}
+
+/* V5.8: controles compactos, prioridad de teclado y cobro sin desplazamiento lateral */
+#pos .layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#pos .panel {min-width:0;padding:15px}
+#pos .scan-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+#pos .scan-row input,#pos #search {font-size:13px;padding:7px 10px;margin:3px 0;height:35px;min-width:0}
+#pos .scan-row button {font-size:12px;padding:7px 10px;white-space:nowrap}
+#pos .scan-label,#salesScanMessage {font-size:12px}
+#pos #search {max-width:330px}
+#pos .products {grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px;margin-top:8px}
+#pos .product {min-height:75px;padding:8px;font-size:12px}
+#pos .product span {font-size:14px;margin-top:3px}
+#pos .product small {margin-top:2px}
+.ticket-top {margin:0 0 10px}.ticket-top .total {font-size:19px;text-align:left;margin:4px 0 7px}.ticket-top .actions {gap:5px}.ticket-top button {font-size:12px;padding:7px 9px}
+#checkoutDialog {width:min(94vw,490px);padding:13px 15px;max-height:92vh;max-height:92dvh;overflow-x:hidden;overflow-y:auto;font-size:13px}
+#checkoutDialog .dialog-head {margin:0 0 7px}#checkoutDialog h2 {font-size:18px}#checkoutDialog .dialog-close {padding:4px 9px}
+#checkoutDialog .checkout-total {padding:6px 10px;margin:0 0 7px}#checkoutDialog .checkout-total strong {font-size:23px}
+.checkout-actions {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}.checkout-actions button {padding:8px 5px;font-size:13px;min-width:0}
+#checkoutDialog .customer-box {margin:6px 0;padding:7px 9px}#checkoutDialog .customer-box h3 {font-size:12px;margin:0 0 4px}
+.checkout-customer {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:7px}.checkout-customer div {min-width:0}.checkout-customer label {font-size:11px}.checkout-customer input {min-width:0;font-size:12px;padding:6px 7px;margin:3px 0 0}
+#checkoutDialog .checkout-methods {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}#checkoutDialog .checkout-methods button {font-size:11px;padding:6px 3px;min-width:0;overflow-wrap:anywhere}
+#checkoutDialog .payment-confirm-row {margin:5px 0 2px;gap:6px;font-size:12px}#checkoutDialog .payment-confirm-row input {flex:none;margin:0}
+#checkoutDialog #paymentHint {font-size:11px}#checkoutDialog #checkoutStatus {margin:4px 0;font-size:12px}#checkoutStatus:empty {display:none}
+#checkoutDialog #paymentQrPanel {padding:5px;margin:5px 0}#paymentQrPanel summary {cursor:pointer;color:var(--blue)}#paymentQrPanel p {margin:4px 0;font-size:11px}
+@media(max-width:900px){#pos .layout {grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
@@ -850,10 +840,9 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 <aside>
 
 <div class="brand">
-<span class="brand-symbol">IC</span><span>IMPORTACIONES<br>CÁRDENAS<small>VENTAS E INVENTARIO</small></span>
+▣ IMPORTACIONES<br>CÁRDENAS
 </div>
 
-<div class="nav-label">MÓDULOS DEL SISTEMA</div>
 <nav>
 <button data-page="home">⌂ Inicio</button>
 <button data-page="pos">＋ Nueva venta</button>
@@ -926,16 +915,17 @@ Stock bajo (≤ 5) <span class="metric-hint">Ver productos ↗</span>
 <div class="layout">
 
 <div class="panel">
-<div class="pos-heading"><div><h2>🛒 Punto de venta (POS)</h2><small>Escanea un código o selecciona un producto</small></div><span id="catalogStatus" class="catalog-status" role="status">Catálogo sin verificar</span></div>
+<h2>Buscar productos</h2>
 
-<label for="salesBarcode">Escanear código de barras para vender</label>
+<label for="salesBarcode" class="scan-label">Escanear con lector físico o cámara</label>
+<div class="scan-row">
 <input id="salesBarcode" inputmode="numeric" autocomplete="off"
 placeholder="Escanea aquí y presiona Enter"
 aria-label="Código de barras para venta">
-<button type="button" onclick="openBarcodeCamera('sales')">📷 Escanear con cámara</button>
-<p id="salesScanMessage" class="muted" role="status">El producto reconocido se agregará automáticamente al carrito. El lector debe funcionar como teclado y enviar Enter al terminar.</p>
+<button type="button" onclick="openBarcodeCamera('sales')">📷 Cámara</button></div>
+<p id="salesScanMessage" class="muted" role="status">Lector físico: Enter agrega el código; campo vacío: Enter abre cobro.</p>
 
-<input id="search"
+<input id="search" aria-label="Buscar por nombre o código"
 placeholder="Buscar por nombre o código"
 oninput="renderProducts()">
 
@@ -943,16 +933,21 @@ oninput="renderProducts()">
 </div>
 
 <div class="panel">
-<div class="pos-heading"><div><h2>▤ Ticket de venta actual</h2><small id="ticketCount">0 unidades</small></div></div>
+<h2>▤ Ticket de venta actual</h2>
+<p class="muted" style="color:#22d3ee;font-size:12px">V5.8 · Cobro rápido con Enter</p>
+<p class="muted" id="ticketUnits">0 unidades</p>
+<div class="ticket-top"><p class="total">
+TOTAL A PAGAR: S/ <span id="total">0.00</span>
+</p>
 
-<details class="customer-box customer-details">
-<summary>Datos del cliente (opcionales)</summary>
-<label for="customerDni">DNI (8 dígitos)</label>
-<input id="customerDni" inputmode="numeric" maxlength="8" placeholder="DNI del cliente">
-<label for="customerName">Nombre y apellidos</label>
-<input id="customerName" maxlength="150" placeholder="Nombre completo del cliente">
-<small>Si el cliente no desea dar sus datos, deja ambos campos vacíos. La consulta automática del nombre por DNI requiere conectar una API autorizada; por ahora puedes escribir el nombre manualmente.</small>
-</details>
+
+<div class="actions">
+<button id="openCheckoutButton" class="green" type="button" onclick="openCheckout()">FINALIZAR VENTA · Enter</button>
+<button id="reprintLastButton" type="button" hidden onclick="reprintLastSale()">Reimprimir último ticket</button>
+<button id="downloadLastButton" type="button" hidden onclick="downloadLastSale()">Descargar último PDF</button>
+<button onclick="clearCart()">Vaciar carrito</button>
+</div></div>
+
 
 <div class="table-wrap">
 <table>
@@ -968,39 +963,7 @@ oninput="renderProducts()">
 </table>
 </div>
 
-<div class="ticket-summary"><div class="ticket-units"><span>Unidades en el ticket</span><strong id="ticketUnits">0</strong></div><p class="total"><span>TOTAL A PAGAR</span><strong>S/ <span id="total">0.00</span></strong></p></div>
 
-<div class="customer-box payment-box">
-    <h3>💳 Método de pago</h3>
-    <label for="paymentMethod">Selecciona cómo paga el cliente</label>
-    <select id="paymentMethod">
-        <option value="Efectivo">Efectivo</option>
-        <option value="Yape personal">Yape personal</option>
-        <option value="Yape Empresa">Yape Empresa</option>
-        <option value="Plin">Plin</option>
-        <option value="Tarjeta">Tarjeta</option>
-    </select>
-    <div id="paymentQrPanel" hidden>
-        <p id="paymentQrTitle" class="muted">Muestra tu QR al cliente para que pueda pagar.</p>
-        <img id="paymentQrPreview" alt="QR de pago configurado" hidden style="display:none;max-width:190px;width:100%;margin:10px auto;border-radius:12px">
-        <p id="paymentQrMissing" class="muted">Todavía no has cargado el QR de este método. Puedes continuar con la confirmación manual, pero el cliente deberá usar tu QR por otro medio.</p>
-        <label for="paymentQrUpload">Cargar imagen del QR (opcional, en este dispositivo)</label>
-        <input id="paymentQrUpload" type="file" accept="image/png,image/jpeg,image/webp">
-        <small>La imagen se guarda en este navegador. Para usarla en otros dispositivos, tendrás que cargarla también allí.</small>
-    </div>
-    <label class="payment-confirm-row">
-        <input type="checkbox" id="paymentConfirmed">
-        Confirmo que he verificado la recepción del pago.
-    </label>
-    <small id="paymentHint">Para efectivo o tarjeta, marca la confirmación después de recibir el pago.</small>
-</div>
-
-<div class="actions">
-<button class="green" onclick="finishSale()">
-PROCESAR VENTA E IMPRIMIR
-</button>
-<button onclick="clearCart()">Vaciar carrito</button>
-</div>
 </div>
 
 </div>
@@ -1043,7 +1006,7 @@ placeholder="Cantidad que ingresa" required>
 
 </div>
 
-<button>Guardar producto</button>
+<button type="submit" id="saveProductButton">Guardar producto · Enter</button>
 </form>
 </div>
 
@@ -1091,7 +1054,53 @@ Actualizar historial
 </main>
 </div>
 
+<dialog id="checkoutDialog" class="dialog-panel" aria-labelledby="checkoutTitle">
+  <div class="dialog-head"><h2 id="checkoutTitle">💳 Finalizar venta</h2><button type="button" class="dialog-close" id="checkoutClose" onclick="closeCheckout()" aria-label="Cerrar sin cobrar">✕</button></div>
+  
+  <div class="checkout-total"><span>Monto total:</span><strong id="checkoutTotal">S/ 0.00</strong></div>
+  <p id="checkoutUnits" class="muted" hidden></p>
+  <form id="checkoutForm" novalidate>
+    <div class="checkout-actions"><button type="submit" id="checkoutConfirm" class="green">Imprimir · Enter</button><button type="button" id="checkoutDownload">Descargar PDF</button></div>
+    <fieldset id="checkoutFields">
+<div class="customer-box checkout-customer">
+<div>
+<label for="customerDni">DNI (8 dígitos)</label>
+<input id="customerDni" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="off" placeholder="DNI del cliente (opcional)">
+</div><div><label for="customerName">Nombre y apellidos (opcional)</label>
+<input id="customerName" maxlength="150" placeholder="Nombre completo (opcional)">
+</div>
+</div>
+<div class="customer-box payment-box">
+    <h3>Método de pago</h3>
+    <div class="checkout-methods" role="group" aria-label="Método de pago"><button type="button" data-checkout-method="Efectivo" aria-pressed="false">Efectivo</button><button type="button" data-checkout-method="Yape personal" aria-pressed="false">Yape personal</button><button type="button" data-checkout-method="Yape Empresa" aria-pressed="false">Yape Empresa</button><button type="button" data-checkout-method="Plin" aria-pressed="false">Plin</button><button type="button" data-checkout-method="Tarjeta" aria-pressed="false">Tarjeta</button></div>
+    <select id="paymentMethod" hidden aria-label="Método de pago">
+        <option value="Efectivo">Efectivo</option>
+        <option value="Yape personal">Yape personal</option>
+        <option value="Yape Empresa">Yape Empresa</option>
+        <option value="Plin">Plin</option>
+        <option value="Tarjeta">Tarjeta</option>
+    </select>
+    <details id="paymentQrPanel" hidden><summary>Mostrar o configurar QR</summary>
+        <p id="paymentQrTitle" class="muted">Muestra tu QR al cliente para que pueda pagar.</p>
+        <img id="paymentQrPreview" alt="QR de pago configurado" hidden style="display:none;max-width:190px;width:100%;margin:10px auto;border-radius:12px">
+        <p id="paymentQrMissing" class="muted">Todavía no has cargado el QR de este método. Puedes continuar con la confirmación manual, pero el cliente deberá usar tu QR por otro medio.</p>
+        <label for="paymentQrUpload">Cargar imagen del QR (opcional, en este dispositivo)</label>
+        <input id="paymentQrUpload" type="file" accept="image/png,image/jpeg,image/webp">
+        <small>La imagen se guarda en este navegador. Para usarla en otros dispositivos, tendrás que cargarla también allí.</small>
+    </details>
+    <label class="payment-confirm-row">
+        <input type="checkbox" id="paymentConfirmed">
+        Confirmo que he verificado la recepción del pago.
+    </label>
+    <small id="paymentHint">Para efectivo o tarjeta, marca la confirmación después de recibir el pago.</small>
+</div>
+    </fieldset>
+    <p id="checkoutStatus" role="status" aria-live="polite"></p>
+    <small class="muted">Esc o clic fuera: cancelar sin cobrar.</small>
+  </form>
+</dialog>
 <section id="receipt"></section>
+<section id="dashboardPrintReport" aria-hidden="true"></section>
 <dialog id="dashboardDetailDialog" class="dialog-panel">
   <div class="dialog-head">
     <h2 id="dashboardDetailTitle">Detalle</h2>
@@ -1359,8 +1368,6 @@ async function logout() {
     }
     cart = [];
     sessionStorage.removeItem('ic_current_page');
-    $('catalogStatus').textContent = 'Catálogo sin verificar';
-    $('catalogStatus').dataset.state = 'pending';
     currentRole = null;
     currentEmail = null;
     $('inventoryNav').hidden = false;
@@ -1414,11 +1421,8 @@ document.querySelectorAll('nav button').forEach(
 // CARGAR PRODUCTOS DESDE SUPABASE
 
 async function loadProductsFromSupabase() {
-    $('catalogStatus').textContent = 'Verificando catálogo…';
-    $('catalogStatus').dataset.state = 'pending';
+
     if (!supabaseClient) {
-        $('catalogStatus').textContent = 'Sin conexión';
-        $('catalogStatus').dataset.state = 'error';
         alert('No hay conexión con Supabase.');
         return;
     }
@@ -1442,13 +1446,9 @@ async function loadProductsFromSupabase() {
             stock: Number(p.STOCK) || 0
         }));
 
-        $('catalogStatus').textContent = 'Catálogo conectado';
-        $('catalogStatus').dataset.state = 'ok';
         renderAll();
 
     } catch(error) {
-        $('catalogStatus').textContent = 'Error de catálogo';
-        $('catalogStatus').dataset.state = 'error';
 
         console.error('Error cargando productos:', error);
 
@@ -1506,8 +1506,15 @@ $('inventoryBarcode').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); handleInventoryBarcode(); }
 });
 
+let productSaveBusy = false;
+$('productForm').addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || e.isComposing || !e.target.matches('input')) return;
+    e.preventDefault();
+    if(!e.repeat && !productSaveBusy) $('productForm').requestSubmit($('saveProductButton'));
+});
 $('productForm').onsubmit = async e => {
     e.preventDefault();
+    if(productSaveBusy) return;
     if (!supabaseClient) return alert('No hay conexión con Supabase.');
 
     const name = $('pname').value.trim();
@@ -1522,6 +1529,7 @@ $('productForm').onsubmit = async e => {
     }
 
     const saveButton = $('productForm').querySelector('button[type="submit"], button:not([type])');
+    productSaveBusy = true;
     if (saveButton) saveButton.disabled = true;
 
     try {
@@ -1559,10 +1567,12 @@ $('productForm').onsubmit = async e => {
         $('productForm').reset();
         $('inventoryScanMessage').textContent = 'Producto guardado correctamente.';
         await loadProductsFromSupabase();
+        $('inventoryBarcode').focus();
     } catch (error) {
         console.error('Error guardando producto:', error);
         alert('No se pudo guardar el producto: ' + error.message);
     } finally {
+        productSaveBusy = false;
         if (saveButton) saveButton.disabled = false;
     }
 };
@@ -1580,27 +1590,20 @@ function renderProducts() {
             .some(v => String(v || '').toLowerCase().includes(q))
     ).forEach(p => {
 
-        const b = btn('', () => addToCart(p.id), 'product');
-        const top = el('div'); top.className = 'product-meta';
-        const code = el('small', p.code || 'Sin código'); code.className = 'product-code';
-        const stock = el('small', 'Stock: ' + p.stock); stock.className = p.stock <= STOCK_MINIMO ? 'product-stock low' : 'product-stock';
-        top.append(code, stock);
-        const name = el('strong', p.name); name.className = 'product-name';
-        const bottom = el('div'); bottom.className = 'product-bottom';
-        const price = el('span', money(p.price)); price.className = 'product-price';
-        const add = el('span', p.stock > 0 ? '+ Agregar' : 'Agotado'); add.className = 'product-add';
-        bottom.append(price, add);
-        b.append(top, name, bottom);
-        b.setAttribute('aria-label', p.name + ', ' + money(p.price) + ', stock ' + p.stock + ', agregar al ticket');
+        const b = btn(
+            p.name,
+            () => addToCart(p.id),
+            'product'
+        );
+
+        b.append(
+            el('span', money(p.price)),
+            el('small', p.code + ' · Stock: ' + p.stock)
+        );
 
         $('products').append(b);
 
     });
-    if (!$('products').children.length) {
-        const empty = el('p', q ? 'No se encontraron productos.' : 'No hay productos para mostrar.');
-        empty.className = 'empty-state';
-        $('products').append(empty);
-    }
 
 }
 
@@ -1629,7 +1632,12 @@ async function handleSalesBarcode() {
 }
 
 $('salesBarcode').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); handleSalesBarcode(); }
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (e.repeat || e.isComposing || checkoutBusy || checkoutDialog.open) return;
+        if ($('salesBarcode').value.trim()) handleSalesBarcode();
+        else if (cart.length) openCheckout();
+    }
 });
 
 // ======================================
@@ -1651,11 +1659,16 @@ function addToCart(id) {
     }
 
     renderCart();
+    if (!$('pos').hidden && !$('app').hidden && !checkoutDialog.open && !$('barcodeCameraDialog').open) $('salesBarcode').focus({preventScroll:true});
 }
 
 function clearCart() {
     cart = [];
+    $('customerDni').value = '';
+    $('customerName').value = '';
+    $('paymentMethod').value = 'Efectivo';
     renderCart();
+    $('salesBarcode').focus({preventScroll:true});
 }
 
 function renderCart() {
@@ -1671,10 +1684,7 @@ function renderCart() {
         total += sub;
 
         const tr = el('tr');
-        const nameCell = el('td');
-        nameCell.append(el('strong', p.name), el('small', money(p.price) + ' / und.'));
-        tr.append(nameCell);
-        cells(tr,[item.quantity,money(sub)]);
+        cells(tr,[p.name,item.quantity,money(sub)]);
 
         const td = el('td');
 
@@ -1696,14 +1706,11 @@ function renderCart() {
         $('cart').append(tr);
     });
 
-    if (!$('cart').children.length) {
-        const row = el('tr'); const cell = el('td', 'Tu ticket está vacío. Agrega productos para comenzar.');
-        cell.colSpan = 4; cell.className = 'empty-state'; row.append(cell); $('cart').append(row);
-    }
-    const units = cart.reduce((sum, item) => sum + item.quantity, 0);
-    $('ticketCount').textContent = units + (units === 1 ? ' unidad' : ' unidades');
-    $('ticketUnits').textContent = units;
     $('total').textContent = total.toFixed(2);
+    const units = cart.reduce((n,i) => n + i.quantity, 0);
+    $('ticketUnits').textContent = units + (units === 1 ? ' unidad' : ' unidades');
+    $('checkoutTotal').textContent = money(total);
+    $('checkoutUnits').textContent = $('ticketUnits').textContent + ' en el ticket';
     if ($('paymentMethod')) updatePaymentPanel();
 }
 
@@ -1714,6 +1721,61 @@ function renderCart() {
 
 
 // METODOS DE PAGO Y QR CON CONFIRMACION MANUAL
+let checkoutBusy = false;
+let lastPrintedSale = null;
+const checkoutDialog = $('checkoutDialog');
+function openCheckout() {
+    if (checkoutBusy || checkoutDialog.open || !cart.length || $('pos').hidden) return;
+    closeBarcodeCamera();
+    $('checkoutStatus').textContent = '';
+    $('checkoutTotal').textContent = money(Number($('total').textContent));
+    $('checkoutUnits').textContent = $('ticketUnits').textContent + ' en el ticket';
+    updatePaymentPanel();
+    $('checkoutClose').disabled = false;
+    checkoutDialog.showModal();
+    $('customerDni').focus();
+}
+function closeCheckout() {
+    if (!checkoutBusy && checkoutDialog.open) checkoutDialog.close();
+}
+checkoutDialog.addEventListener('close', () => {
+    if (!$('pos').hidden && !$('app').hidden) $('salesBarcode').focus({preventScroll:true});
+});
+checkoutDialog.addEventListener('cancel', e => {e.preventDefault();closeCheckout();});
+function checkoutOutside(e) {
+    const r = checkoutDialog.getBoundingClientRect();
+    return e.target === checkoutDialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+}
+let checkoutOutsideDown = false;
+checkoutDialog.addEventListener('pointerdown', e => {checkoutOutsideDown = checkoutOutside(e);});
+checkoutDialog.addEventListener('pointercancel', () => {checkoutOutsideDown = false;});
+checkoutDialog.addEventListener('click', e => {if(checkoutOutsideDown && checkoutOutside(e)) closeCheckout();checkoutOutsideDown=false;});
+$('customerDni').addEventListener('input', e => {e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,8);});
+document.querySelectorAll('[data-checkout-method]').forEach(b => b.addEventListener('click', () => {
+    $('paymentMethod').value = b.dataset.checkoutMethod;
+    updatePaymentPanel();
+}));
+$('checkoutForm').addEventListener('submit', e => {e.preventDefault();finishSale('print');});
+$('checkoutDownload').addEventListener('click', () => finishSale('download'));
+checkoutDialog.addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || e.isComposing) return;
+    if(e.target.matches('input[type=file],select,summary')) return;
+    e.preventDefault();
+    if(e.repeat || checkoutBusy) return;
+    if(e.target === $('customerDni')) {
+        if($('customerDni').value && !/^\d{8}$/.test($('customerDni').value)) { $('checkoutStatus').textContent = 'El DNI debe tener 8 dígitos o quedar vacío.'; return; }
+        $('customerName').focus(); return;
+    }
+    finishSale('print');
+});
+// Permite abrir el cobro con Enter desde el ticket, pero nunca desde un campo de texto.
+document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.repeat || e.isComposing || e.defaultPrevented || checkoutDialog.open || checkoutBusy || $('app').hidden || $('pos').hidden || $('barcodeCameraDialog').open || $('dashboardDetailDialog').open) return;
+    if (e.target === $('search')) { if ($('search').value.trim()) return; }
+    else if (e.target.closest('input,select,textarea,[contenteditable],a') || (e.target.closest('button') && !e.target.closest('#products,#cart,#openCheckoutButton'))) return;
+    if (cart.length) {e.preventDefault();openCheckout();}
+});
+function reprintLastSale() { if (lastPrintedSale) printSale(lastPrintedSale); }
 const PAYMENT_QR_KEYS = {
     'Yape personal':'ic_payment_qr_yape_personal',
     'Yape Empresa':'ic_payment_qr_yape_empresa',
@@ -1722,8 +1784,10 @@ const PAYMENT_QR_KEYS = {
 
 function updatePaymentPanel() {
     const method = $('paymentMethod').value;
+    document.querySelectorAll('[data-checkout-method]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.checkoutMethod === method)));
     const digital = Object.prototype.hasOwnProperty.call(PAYMENT_QR_KEYS, method);
     $('paymentQrPanel').hidden = !digital;
+    $('paymentQrPanel').open = false;
     $('paymentConfirmed').checked = false;
     $('paymentHint').textContent = digital
         ? 'Verifica el pago en tu aplicación antes de marcar la confirmación.'
@@ -1765,7 +1829,13 @@ $('paymentQrUpload').addEventListener('change', event => {
     reader.readAsDataURL(file);
 });
 
-async function finishSale() {
+async function finishSale(output = 'print') {
+    if (checkoutBusy || !checkoutDialog.open) return;
+    const dni = $('customerDni').value.trim();
+    if (dni && !/^\d{8}$/.test(dni)) {
+        $('checkoutStatus').textContent = 'El DNI debe tener 8 dígitos o quedar vacío.';
+        $('customerDni').focus(); return;
+    }
 
     if (!supabaseClient) {
         return alert('No hay conexión con Supabase.');
@@ -1776,7 +1846,8 @@ async function finishSale() {
     }
 
     if (!$('paymentConfirmed').checked) {
-        return alert('Primero verifica que recibiste el pago y marca la casilla de confirmación.');
+        $('checkoutStatus').textContent = 'Verifica que recibiste el pago y marca la casilla de confirmación.';
+        $('paymentConfirmed').focus(); return;
     }
 
     // VERIFICAR STOCK DISPONIBLE
@@ -1788,11 +1859,13 @@ async function finishSale() {
         return alert('Stock insuficiente.');
     }
 
-    const boton = document.querySelector(
-        '#pos .green'
-    );
-
-    if (boton) boton.disabled = true;
+    const boton = $('checkoutConfirm');
+    checkoutBusy = true;
+    boton.disabled = true;
+    $('checkoutDownload').disabled = true;
+    $('checkoutClose').disabled = true;
+    $('checkoutFields').disabled = true;
+    $('checkoutStatus').textContent = 'Registrando venta…';
 
     try {
 
@@ -1842,8 +1915,11 @@ async function finishSale() {
             }))
         };
 
+        // Venta confirmada por Supabase: conservar ticket para reimpresión.
+        lastPrintedSale = venta;
+        $('reprintLastButton').hidden = false;
+        $('downloadLastButton').hidden = false;
         // VACIAR CARRITO
-
         cart = [];
         $('customerDni').value = '';
         $('customerName').value = '';
@@ -1864,7 +1940,12 @@ async function finishSale() {
 
         // IMPRIMIR TICKET. El navegador seguirá mostrando su diálogo normal
         // de impresión; no se puede omitir desde una página web.
-        printSale(venta);
+        checkoutDialog.close();
+        try { if(output === 'download') await downloadSale(venta); else printSale(venta); }
+        catch (error) {
+            console.error('Error de salida del ticket:', error);
+            alert('La venta ya se registró. Usa Reimprimir o Descargar último PDF para recuperar el ticket.');
+        }
 
         // Dejar listo el lector para la siguiente venta al cerrar el diálogo.
         setTimeout(() => {
@@ -1882,7 +1963,12 @@ async function finishSale() {
 
     } finally {
 
-        if (boton) boton.disabled = false;
+        checkoutBusy = false;
+        boton.disabled = false;
+        $('checkoutDownload').disabled = false;
+        $('checkoutFields').disabled = false;
+        $('checkoutClose').disabled = false;
+        $('checkoutStatus').textContent = '';
 
     }
 }
@@ -2245,6 +2331,35 @@ async function renderHistory() {
  // 20. CONFIGURACION DE TICKETS
  // ======================================
 
+
+async function downloadLastSale() {
+    if(!lastPrintedSale) return;
+    try { await downloadSale(lastPrintedSale); }
+    catch(e) { alert('No se pudo descargar el PDF: ' + e.message); }
+}
+async function downloadSale(s) {
+    const W=640, H=1560, pad=34, lineHeight=36;
+    let canvas, ctx, y; const pages=[];
+    function begin(){canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,W,H);ctx.fillStyle='black';y=pad;}
+    function seal(){const out=document.createElement('canvas');out.width=W;out.height=Math.min(H,Math.max(100,y+pad));out.getContext('2d').drawImage(canvas,0,0);const raw=atob(out.toDataURL('image/jpeg',.94).split(',')[1]);pages.push({h:out.height,bytes:Uint8Array.from(raw,c=>c.charCodeAt(0))});}
+    function ensure(h){if(y+h+pad>H){seal();begin();}}
+    function text(value,bold=false,center=false){ctx.font=(bold?'bold ':'')+'25px Arial, sans-serif';const max=W-2*pad;let row='';const lines=[];for(const ch of String(value??'')){if(ch==='\n'){lines.push(row);row='';continue;}if(ctx.measureText(row+ch).width>max && row){lines.push(row);row='';}row+=ch;}lines.push(row);for(const l of lines){ensure(lineHeight);ctx.font=(bold?'bold ':'')+'25px Arial, sans-serif';ctx.textAlign=center?'center':'left';ctx.textBaseline='top';ctx.fillText(l,center?W/2:pad,y);y+=lineHeight;}}
+    begin();text('IMPORTACIONES CÁRDENAS',true,true);text('Ticket interno N.º '+s.id,false,true);text(new Date(s.date).toLocaleString('es-PE'),false,true);
+    text(s.clienteNombre?'Cliente: '+s.clienteNombre:'Cliente general');if(s.clienteDni)text('DNI: '+s.clienteDni);text('Método de pago: '+(s.paymentMethod||'No especificado'));text('Pago: '+(s.paymentStatus||'Confirmado manualmente'));text('────────────────────────');
+    for(const d of s.details||[]){text(d.name);text(d.quantity+' x '+money(d.price)+'   = '+money(d.subtotal));}
+    text('────────────────────────');text('TOTAL: '+money(s.total),true);text('Gracias por su compra',false,true);text('No es comprobante tributario',false,true);
+    const key=PAYMENT_QR_KEYS[s.paymentMethod], qr=key?localStorage.getItem(key):null;
+    if(qr){const im=new Image();await new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=qr;});if(im.naturalWidth){ensure(290);text('QR de pago: '+s.paymentMethod,false,true);const scale=220/Math.max(im.naturalWidth,im.naturalHeight);const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.drawImage(im,(W-iw)/2,y,iw,ih);y+=ih+12;}}
+    seal();
+    const enc=new TextEncoder(), chunks=[], offsets=[0];let len=0;
+    function push(v){const b=typeof v==='string'?enc.encode(v):v;chunks.push(b);len+=b.length;}
+    function obj(n,parts){offsets[n]=len;push(n+' 0 obj\n');parts.forEach(push);push('\nendobj\n');}
+    push('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,['<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']);
+    pages.forEach((p,i)=>{const n=3+i*3,w=226.77,h=(w*p.h/W).toFixed(3),cmd='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q\n';obj(n,['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im0 '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>']);obj(n+1,['<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.length+' >>\nstream\n',p.bytes,'\nendstream']);obj(n+2,['<< /Length '+enc.encode(cmd).length+' >>\nstream\n'+cmd+'endstream']);});
+    const xref=len;push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+    const url=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='Ticket_Cardenas_'+String(s.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
 function printSale(s) {
     const r = $('receipt');
     const NOMBRE_NEGOCIO = "Importaciones Cárdenas";
@@ -2298,6 +2413,7 @@ function printSale(s) {
     }
 
     r.append(el('small', 'No es comprobante tributario'));
+    clearDashboardPrintReport();
     window.print();
 }
 
@@ -2399,32 +2515,82 @@ function exportDashboardCSV(filename, headers, rows) {
     a.click(); a.remove(); URL.revokeObjectURL(url);
 }
 
+function clearDashboardPrintReport() {
+    document.body.classList.remove('print-dashboard-report');
+    $('dashboardPrintReport').replaceChildren();
+}
+window.addEventListener('afterprint', clearDashboardPrintReport);
+window.addEventListener('afterprint', () => {
+    if (!$('app').hidden && !$('pos').hidden && !checkoutDialog.open) $('salesBarcode').focus({preventScroll:true});
+});
+
 function printDashboardReport(title, headers, rows, summary) {
-    const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    }[ch]));
-    const tableRows = rows.map(row => '<tr>' + row.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('');
-    const page = window.open('', '_blank', 'width=900,height=700');
-    if (!page) { alert('Permite las ventanas emergentes para imprimir el reporte.'); return; }
-    page.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escape(title)}</title>
-    <style>body{font-family:Arial,sans-serif;padding:28px;color:#17212b}h1{margin-bottom:4px}
-    .muted{color:#526273;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:18px}
-    th,td{border:1px solid #cbd5df;padding:9px;text-align:left;font-size:12px}
-    th{background:#edf2f6} .summary{font-weight:bold;margin:12px 0}
-    @media print{body{padding:0}}</style></head><body>
-    <h1>IMPORTACIONES CÁRDENAS</h1><h2>${escape(title)}</h2>
-    <div class="muted">Generado: ${escape(new Date().toLocaleString('es-PE'))}</div>
-    <div class="summary">${escape(summary || '')}</div>
-    <table><thead><tr>${headers.map(h=>'<th>'+escape(h)+'</th>').join('')}</tr></thead>
-    <tbody>${tableRows || '<tr><td colspan="'+headers.length+'">Sin registros</td></tr>'}</tbody></table>
-    <script>window.onload=()=>window.print();<\/script></body></html>`);
-    page.document.close();
+    const report = $('dashboardPrintReport');
+    const date = el('p', 'Generado: ' + new Date().toLocaleString('es-PE'));
+    date.className = 'report-date';
+    const table = el('table');
+    const thead = el('thead');
+    const headerRow = el('tr');
+    headers.forEach(h => headerRow.append(el('th', h)));
+    thead.append(headerRow);
+    const tbody = el('tbody');
+    rows.forEach(row => {
+        const tr = el('tr');
+        row.forEach(value => tr.append(el('td', String(value ?? ''))));
+        tbody.append(tr);
+    });
+    if (!rows.length) {
+        const tr = el('tr');
+        const td = el('td', 'Sin registros');
+        td.colSpan = headers.length;
+        tr.append(td); tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    report.replaceChildren(el('h1', 'IMPORTACIONES CÁRDENAS'), el('h2', title),
+        date, el('strong', summary || ''), table);
+    closeDashboardDetail();
+    document.body.classList.add('print-dashboard-report');
+    try {
+        window.print();
+    } catch (error) {
+        clearDashboardPrintReport();
+        console.error('Error de impresión:', error);
+        alert('No se pudo iniciar la impresión. Inténtalo nuevamente.');
+    }
 }
 
 function closeDashboardDetail() {
     const dialog = $('dashboardDetailDialog');
     if (dialog.open) dialog.close();
 }
+
+// Cerrar al hacer clic o tocar fuera del cuadro, sin cerrar al usar sus controles.
+const dashboardDialog = $('dashboardDetailDialog');
+dashboardDialog.addEventListener('keydown', e => {
+    if (e.key === ' ' && !e.repeat && !e.target.closest('input,textarea,select,[contenteditable]')) {
+        // Espacio cierra el reporte, salvo en botones de acción distintos de Cerrar.
+        if (e.target.closest('button') && !e.target.closest('.dialog-close')) return;
+        e.preventDefault();closeDashboardDetail();
+    }
+});
+function isOutsideDashboardDialog(event) {
+    const rect = dashboardDialog.getBoundingClientRect();
+    return event.target === dashboardDialog &&
+        (event.clientX < rect.left || event.clientX > rect.right ||
+         event.clientY < rect.top || event.clientY > rect.bottom);
+}
+let dashboardPointerStartedOutside = false;
+dashboardDialog.addEventListener('pointerdown', event => {
+    dashboardPointerStartedOutside = isOutsideDashboardDialog(event);
+});
+dashboardDialog.addEventListener('pointercancel', () => {
+    dashboardPointerStartedOutside = false;
+});
+dashboardDialog.addEventListener('click', event => {
+    if (dashboardPointerStartedOutside && isOutsideDashboardDialog(event)) closeDashboardDetail();
+    dashboardPointerStartedOutside = false;
+});
+
 
 function showDashboardDetail(title, content) {
     $('dashboardDetailTitle').textContent = title;
