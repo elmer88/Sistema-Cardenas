@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMPORTACIONES CÁRDENAS — V5.8 COBRO COMPACTO</title>
+<title>IMPORTACIONES CÁRDENAS — V6.0</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
@@ -782,6 +782,36 @@ td button {
 #checkoutDialog #paymentQrPanel {padding:5px;margin:5px 0}#paymentQrPanel summary {cursor:pointer;color:var(--blue)}#paymentQrPanel p {margin:4px 0;font-size:11px}
 @media(max-width:900px){#pos .layout {grid-template-columns:minmax(0,1fr)}}
 
+
+/* Versión de preparación: diseño del panel, ayuda y configuración */
+:root { --ic-glass:rgba(14,22,40,.84); }
+.login-brand .login-mark, .ic-recovery-full .login-mark {border:1px solid rgba(56,189,248,.5);box-shadow:0 10px 30px rgba(56,189,248,.17);}
+nav button {text-align:left; letter-spacing:.005em;}
+nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.12);}
+.panel {border-radius:17px;box-shadow:0 10px 36px rgba(0,0,0,.12);}
+.metric {border-radius:18px;box-shadow:0 8px 25px rgba(0,0,0,.15);}
+.ic-subtle-link {display:block;margin:9px auto 0; background:transparent;border:1px solid rgba(148,163,184,.25);color:#7dd3fc;font-size:13px;box-shadow:none;}
+.ic-ghost {background:transparent;color:#e2e8f0;border:1px solid rgba(148,163,184,.35);box-shadow:none;}
+.ic-recovery-box {margin:16px 0;padding:17px;border:1px solid rgba(56,189,248,.23);border-radius:14px;background:rgba(7,15,31,.7);}
+.ic-recovery-box p {font-size:13px;}
+.ic-recovery-full {padding:10vh 16px;max-width:540px;margin:auto;}
+.ic-recovery-full .panel {padding:26px;}
+.ic-owner-panel label {display:block;font-size:13px;color:#cbd5e1;margin-top:6px;}
+.ic-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin-bottom:15px;}
+.ic-form-grid input {width:100%;}
+.ic-section-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.ic-mini-tag {display:inline-block;white-space:nowrap;background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.3);padding:7px 10px;border-radius:999px;font-size:12px;}
+.ic-guide-card {margin-top:14px;}
+.ic-help-banner {background:linear-gradient(125deg,rgba(14,42,71,.94),rgba(13,23,43,.94));}
+.ic-support-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;}
+.ic-action-link {display:inline-flex;align-items:center;padding:11px 16px;border-radius:11px;background:#0369a1;color:white;text-decoration:none;font-weight:700;}
+.ic-support-actions [hidden] {display:none!important;}
+.ic-guide-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px;}
+.ic-help-detail {margin:0;}
+.ic-help-detail summary {cursor:pointer;font-weight:700;color:#e2e8f0;}
+.ic-help-detail p {margin:12px 0 2px;color:#cbd5e1;}
+@media(max-width:750px){.ic-form-grid,.ic-guide-grid{grid-template-columns:1fr}.ic-section-heading{display:block}.ic-mini-tag{margin-bottom:12px}}
+
 </style>
 </head>
 
@@ -825,10 +855,40 @@ td button {
         <button id="loginSubmit">INGRESAR</button>
     </form>
     <button type="button" id="changeLoginRole" class="login-change-role">Cambiar tipo de acceso</button>
+    <button type="button" id="forgotPasswordLink" class="ic-subtle-link">¿Olvidaste tu contraseña?</button>
 </div>
 
-<p id="loginError" style="color:#f87171"></p>
+<form id="forgotPasswordForm" class="ic-recovery-box" hidden>
+    <h3>Recuperar contraseña</h3>
+    <p class="muted">Te enviaremos un enlace al correo registrado en tu cuenta.</p>
+    <label for="recoveryEmail">Correo de tu cuenta</label>
+    <input id="recoveryEmail" type="email" autocomplete="email" placeholder="tu-correo@dominio.com" required>
+    <button type="submit" id="sendRecoveryButton">Enviar enlace de recuperación</button>
+    <button type="button" id="cancelRecoveryButton" class="ic-ghost">Volver a ingresar</button>
+    <p id="recoverySendStatus" role="status" aria-live="polite"></p>
+</form>
+
+<p id="loginError" style="color:#f87171" role="alert"></p>
+<p class="muted" style="text-align:center;font-size:12px">Los trabajadores nuevos necesitan aprobación del administrador antes de ingresar.</p>
 </div>
+</section>
+
+<!-- Recuperación por enlace seguro de Supabase -->
+<section id="recoveryPasswordScreen" hidden class="ic-recovery-full">
+  <div class="panel login-box">
+    <div class="login-mark">IC</div>
+    <h1>Crear nueva contraseña</h1>
+    <p class="muted">Accediste mediante un enlace de recuperación enviado a tu correo.</p>
+    <form id="setNewPasswordForm">
+      <label for="newRecoveryPassword">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="newRecoveryPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="confirmRecoveryPassword">Repite tu contraseña</label>
+      <input id="confirmRecoveryPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <button type="submit" id="saveNewPasswordButton" class="green">Guardar nueva contraseña</button>
+      <p id="newRecoveryStatus" role="status" aria-live="polite"></p>
+    </form>
+    <button type="button" id="exitPasswordRecoveryButton" class="ic-ghost">Volver al inicio de sesión</button>
+  </div>
 </section>
 
 <!-- ====================================== -->
@@ -848,6 +908,9 @@ td button {
 <button data-page="pos">＋ Nueva venta</button>
 <button data-page="inventoryPage" id="inventoryNav">▦ Inventario</button>
 <button data-page="historyPage">▤ Historial y reportes</button>
+<button data-page="workersPage" id="workersNav" hidden>♙ Aprobar trabajadores</button>
+<button data-page="ownerSettingsPage" id="ownerSettingsNav" hidden>⚙ Configuración del dueño</button>
+<button data-page="helpPage" id="helpNav">ⓘ Ayuda y soporte</button>
 </nav>
 
 </aside>
@@ -901,6 +964,9 @@ Stock bajo (≤ 5) <span class="metric-hint">Ver productos ↗</span>
 <button onclick="showPage('pos')">🛒 Ventas</button>
 <button id="inventoryQuick" onclick="showPage('inventoryPage')">📦 Inventario</button>
 <button onclick="showPage('historyPage')">📊 Reportes de ventas</button>
+<button id="workersQuick" onclick="showPage('workersPage')" hidden>👥 Aprobar trabajadores</button>
+<button id="ownerSettingsQuick" onclick="showPage('ownerSettingsPage')" hidden>⚙ Configuración del dueño</button>
+<button onclick="showPage('helpPage')">❔ Ayuda y soporte</button>
 </div>
 </div>
 
@@ -934,7 +1000,7 @@ oninput="renderProducts()">
 
 <div class="panel">
 <h2>▤ Ticket de venta actual</h2>
-<p class="muted" style="color:#22d3ee;font-size:12px">V5.8 · Cobro rápido con Enter</p>
+<p class="muted" style="color:#22d3ee;font-size:12px">V6.0 · Cobro rápido con Enter · Accesos aprobados</p>
 <p class="muted" id="ticketUnits">0 unidades</p>
 <div class="ticket-top"><p class="total">
 TOTAL A PAGAR: S/ <span id="total">0.00</span>
@@ -1051,6 +1117,61 @@ Actualizar historial
 
 </section>
 
+<!-- GESTION DE TRABAJADORES - SOLO ADMINISTRADOR -->
+<section id="workersPage" class="page" hidden>
+  <div class="panel">
+    <h2>👥 Aprobación de trabajadores</h2>
+    <p class="muted">Las cuentas nuevas empiezan pendientes. Solo el administrador puede aprobarlas o rechazarlas.</p>
+    <p class="muted" style="margin-top:4px">Para invitar una cuenta nueva, usa Supabase → Authentication → Users → Invite user. Después actualiza esta lista.</p>
+    <button type="button" onclick="loadWorkers()" style="margin-bottom:14px">Actualizar solicitudes</button>
+    <p id="workersStatus" role="status" class="muted"></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="workersList"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="ownerSettingsPage" class="page" hidden>
+  <div class="panel ic-owner-panel">
+    <div class="ic-section-heading"><div><h2>⚙ Configuración del negocio</h2><p class="muted">Solo el administrador puede guardar estos datos. Se mostrarán en el encabezado y los tickets.</p></div><span class="ic-mini-tag">Administrador</span></div>
+    <form id="ownerSettingsForm">
+      <div class="ic-form-grid">
+        <div><label for="ownerName">Nombre comercial</label><input id="ownerName" maxlength="120" required placeholder="Nombre del negocio"></div>
+        <div><label for="ownerSlogan">Descripción o lema</label><input id="ownerSlogan" maxlength="160" placeholder="Sistema de ventas e inventario"></div>
+        <div><label for="ownerAddress">Dirección</label><input id="ownerAddress" maxlength="250" placeholder="Dirección del local"></div>
+        <div><label for="ownerPhone">Teléfono de contacto</label><input id="ownerPhone" maxlength="32" inputmode="tel" placeholder="Teléfono real de la tienda"></div>
+        <div><label for="ownerSupportEmail">Correo real de ayuda y soporte</label><input id="ownerSupportEmail" type="email" maxlength="254" autocomplete="off" placeholder="Configura aquí un correo que controles"></div>
+        <div><label for="ownerTicketMessage">Mensaje del ticket</label><input id="ownerTicketMessage" maxlength="180" placeholder="Gracias por su compra"></div>
+      </div>
+      <p class="muted" id="ownerEmailNote">No uses correos inventados. Este campo necesita una columna adicional en Supabase.</p>
+      <button id="saveOwnerSettingsButton" type="submit" class="green">Guardar configuración</button>
+      <p id="ownerSettingsStatus" role="status" aria-live="polite" class="muted"></p>
+    </form>
+  </div>
+  <div class="panel ic-guide-card"><h3>Correo y dominio</h3>
+    <p>Para enviar correos de verificación y recuperación a direcciones reales, primero configura el envío SMTP y las direcciones autorizadas en <strong>Supabase Authentication</strong>. El dominio se asigna en Netlify y luego se registra como Site URL y Redirect URL de Supabase.</p>
+    <p class="muted">Las claves SMTP se configuran solamente en Supabase, nunca en este HTML.</p>
+  </div>
+</section>
+
+<section id="helpPage" class="page" hidden>
+  <div class="panel ic-help-banner"><h2>ⓘ Ayuda y soporte</h2>
+    <p>Encuentra respuestas rápidas y las formas de contactar a la tienda.</p>
+    <p id="supportContactStatus" class="muted">El contacto de soporte todavía no está configurado.</p>
+    <div class="ic-support-actions"><a id="supportEmailAction" class="ic-action-link" hidden>Enviar correo a soporte</a><a id="supportPhoneAction" class="ic-action-link" hidden>Contactar por teléfono</a></div>
+  </div>
+  <div class="ic-guide-grid">
+    <details class="panel ic-help-detail"><summary>¿Olvidé mi contraseña?</summary><p>En la pantalla de inicio, selecciona Administrador o Trabajador y pulsa «¿Olvidaste tu contraseña?». Recibirás un correo con enlace para crear una nueva contraseña. Requiere que la tienda esté publicada y que Supabase tenga SMTP configurado.</p></details>
+    <details class="panel ic-help-detail"><summary>¿Por qué aparece «Pendiente»?</summary><p>El administrador debe aprobar tu cuenta. Recuperar la contraseña no te da permisos de administrador ni cambia tu estado de aprobación.</p></details>
+    <details class="panel ic-help-detail"><summary>¿Qué hago si falta stock?</summary><p>No finalices la venta. Pide al administrador que revise el inventario. El trabajador no puede modificar stock manualmente.</p></details>
+    <details class="panel ic-help-detail"><summary>¿Cómo evitar un cobro duplicado?</summary><p>No confirmes dos veces una venta. Si falla la conexión después del cobro, consulta el historial y solicita ayuda antes de repetir la operación.</p></details>
+    <details class="panel ic-help-detail"><summary>¿Cómo contactar con soporte?</summary><p>Usa el correo o teléfono del negocio configurado por el administrador. No compartas contraseñas ni claves de Supabase con nadie.</p></details>
+  </div>
+</section>
+
 </main>
 </div>
 
@@ -1122,8 +1243,8 @@ Actualizar historial
 // 10. CONFIGURACION DE USUARIO Y CONTRASEÑA
 // ======================================
 
-const USUARIO = "elmer";
-const CONTRASENA = "123";
+// La autenticación utiliza Supabase Auth y perfiles aprobados.
+// No se guardan contraseñas de usuarios en el archivo HTML.
 
 const MONEDA = "S/ ";
 const STOCK_MINIMO = 5;
@@ -1140,42 +1261,100 @@ let products = [];
 let sales = [];
 let cart = [];
 
-// Roles de acceso asignados a las cuentas confirmadas en Supabase.
-const ADMIN_EMAIL = 'rogelcardenas@gmail.com';
-const WORKER_EMAIL = 'elmertrabajos2023@gmail.com';
+// Los permisos se consultan en public.ic_profiles y NO se deducen del correo.
 let currentRole = null;
 let currentEmail = null;
+let currentProfile = null;
+const DEFAULT_BUSINESS_SETTINGS = Object.freeze({
+    id: 1,
+    name: 'IMPORTACIONES CÁRDENAS',
+    slogan: 'Sistema de ventas e inventario',
+    address: '',
+    phone: '',
+    support_email: '',
+    ticket_message: 'Gracias por su compra'
+});
+let businessSettings = { ...DEFAULT_BUSINESS_SETTINGS };
+let businessSettingsCanSaveSupportEmail = false;
+let passwordRecoveryActive = false;
+const initialRecoveryLink = /(?:^|[&#?])type=recovery(?:&|$)/.test(window.location.hash + '&' + window.location.search);
 
 function isAdminRole() { return currentRole === 'admin'; }
 
-function applyRoleAccess(email) {
-    currentEmail = String(email || '').trim().toLowerCase();
-    if (currentEmail === ADMIN_EMAIL) currentRole = 'admin';
-    else if (currentEmail === WORKER_EMAIL) currentRole = 'worker';
-    else currentRole = null;
-
-    const isAdmin = currentRole === 'admin';
-    $('inventoryNav').hidden = !isAdmin;
-    $('inventoryQuick').hidden = !isAdmin;
-    $('currentRole').textContent = 'IMPORTACIONES CÁRDENAS';
-    return Boolean(currentRole);
+function showLoginScreen(message = '') {
+    currentRole = null;
+    currentEmail = null;
+    currentProfile = null;
+    products = [];
+    sales = [];
+    cart = [];
+    $('app').hidden = true;
+    $('authLoading').hidden = true;
+    $('login').hidden = false;
+    $('inventoryNav').hidden = true;
+    $('inventoryQuick').hidden = true;
+    $('workersNav').hidden = true;
+    $('workersQuick').hidden = true;
+    $('ownerSettingsNav').hidden = true;
+    $('ownerSettingsQuick').hidden = true;
+    $('recoveryPasswordScreen').hidden = true;
+    $('forgotPasswordForm').hidden = true;
+    $('loginCredentials').hidden = !selectedLoginRole;
+    $('loginError').textContent = message;
 }
 
-try {
-    products = JSON.parse(localStorage.getItem('ic_products') || '[]');
-    sales = JSON.parse(localStorage.getItem('ic_sales') || '[]');
-
-    if (!Array.isArray(products) || !Array.isArray(sales)) {
-        throw Error("Datos inválidos");
+async function getApprovedProfile(user) {
+    if (!user || !user.id) {
+        throw new Error('Debes iniciar sesión primero.');
     }
-} catch(e) {
-    alert("No se pudieron leer los datos existentes.");
-    throw e;
+
+    const { data, error } = await supabaseClient
+        .from('ic_profiles')
+        .select('id, email, full_name, role, status')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error('No se pudo verificar tu aprobación en Supabase: ' + error.message);
+    }
+    if (!data) {
+        throw new Error('Tu perfil todavía no está creado. Solicita ayuda al administrador.');
+    }
+    if (data.status === 'pending') {
+        throw new Error('Tu solicitud está pendiente. Espera la aprobación del administrador.');
+    }
+    if (data.status === 'rejected') {
+        throw new Error('Tu solicitud fue rechazada. Contacta al administrador.');
+    }
+    if (data.status !== 'approved' || !['admin', 'worker'].includes(data.role)) {
+        throw new Error('Esta cuenta no tiene un acceso aprobado válido.');
+    }
+    return data;
 }
 
+function applyRoleAccess(user, profile) {
+    if (!user || !profile || profile.status !== 'approved' ||
+        !['admin', 'worker'].includes(profile.role)) {
+        throw new Error('Acceso no autorizado.');
+    }
+    currentEmail = String(user.email || '').trim().toLowerCase();
+    currentRole = profile.role;
+    currentProfile = profile;
+    const admin = isAdminRole();
+    $('inventoryNav').hidden = !admin;
+    $('inventoryQuick').hidden = !admin;
+    $('workersNav').hidden = !admin;
+    $('workersQuick').hidden = !admin;
+    $('ownerSettingsNav').hidden = !admin;
+    $('ownerSettingsQuick').hidden = !admin;
+    $('currentRole').textContent = 'IMPORTACIONES CÁRDENAS · ' +
+        (admin ? 'ADMINISTRADOR' : 'TRABAJADOR');
+}
+
+// Los productos y ventas reales vienen de Supabase una vez autorizado el usuario.
+// No se restauran productos guardados por otra sesión en este navegador.
 function saveData() {
-    localStorage.setItem('ic_products', JSON.stringify(products));
-    localStorage.setItem('ic_sales', JSON.stringify(sales));
+    // Las actualizaciones y los registros ya se escriben directamente en Supabase.
 }
 
 // ======================================
@@ -1239,123 +1418,97 @@ $('username').type = 'email';
 
 $('loginForm').onsubmit = async e => {
     e.preventDefault();
-
     const correo = $('username').value.trim();
     const clave = $('password').value;
-
     $('loginError').textContent = '';
 
     if (!supabaseClient) {
-        $('loginError').textContent =
-            'Supabase no está configurado correctamente.';
-        return;
-    }
-
-    try {
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email: correo,
-                password: clave
-            });
-
-        if (error) {
-            $('loginError').textContent =
-                'Error de acceso: ' + error.message;
-            return;
-        }
-
-        if (!selectedLoginRole) {
-            await supabaseClient.auth.signOut();
-            $('loginError').textContent = 'Primero selecciona Administrador o Trabajador.';
-            return;
-        }
-
-        if (!applyRoleAccess(data.user.email)) {
-            await supabaseClient.auth.signOut();
-            $('loginError').textContent = 'Esta cuenta no tiene un rol asignado para Importaciones Cárdenas. Contacta al administrador.';
-            return;
-        }
-
-        if (currentRole !== selectedLoginRole) {
-            await supabaseClient.auth.signOut();
-            currentRole = null;
-            currentEmail = null;
-            $('loginError').textContent = 'El correo ingresado no corresponde al tipo de acceso seleccionado.';
-            $('password').value = '';
-            return;
-        }
-
-        await enterAppWithUser(data.user, 'home');
-
-    } catch (error) {
-        $('loginError').textContent =
-            'Error de conexión con Supabase.';
-    }
-};
-
-// ======================================
-// VERSION 5: RESTAURAR SESION Y PANTALLA
-// ======================================
-
-async function enterAppWithUser(user, requestedPage = 'home') {
-    if (!user || !applyRoleAccess(user.email)) {
-        currentRole = null;
-        currentEmail = null;
-        $('app').hidden = true;
-        $('authLoading').hidden = true;
-        $('login').hidden = false;
-        return false;
-    }
-
-    $('authLoading').hidden = true;
-    $('login').hidden = true;
-    $('app').hidden = false;
-    $('currentUser').textContent = isAdminRole() ? 'Administrador' : 'Trabajador';
-
-    // Recuperar la última sección abierta, sin permitir inventario al trabajador.
-    const allowedPages = ['home', 'pos', 'inventoryPage', 'historyPage'];
-    let page = allowedPages.includes(requestedPage) ? requestedPage : 'home';
-    if (page === 'inventoryPage' && currentRole !== 'admin') page = 'home';
-
-    showPage(page);
-    await loadProductsFromSupabase();
-    return true;
-}
-
-async function restoreAuthSession() {
-    if (!supabaseClient) {
-        $('authLoading').hidden = true;
-        $('login').hidden = false;
         $('loginError').textContent = 'Supabase no está configurado correctamente.';
         return;
     }
+    if (!selectedLoginRole) {
+        $('loginError').textContent = 'Primero selecciona Administrador o Trabajador.';
+        return;
+    }
 
+    const boton = $('loginSubmit');
+    boton.disabled = true;
     try {
-        // getSession recupera la sesión persistida y Supabase renueva el token si corresponde.
-        const { data, error } = await supabaseClient.auth.getSession();
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: correo,
+            password: clave
+        });
         if (error) throw error;
 
-        if (data?.session?.user) {
-            const savedPage = sessionStorage.getItem('ic_current_page') || 'home';
-            const restored = await enterAppWithUser(data.session.user, savedPage);
-            if (!restored) {
-                await supabaseClient.auth.signOut();
-            }
-        } else {
-            $('authLoading').hidden = true;
-            $('login').hidden = false;
+        const profile = await getApprovedProfile(data.user);
+        if (profile.role !== selectedLoginRole) {
+            throw new Error('Esta cuenta no corresponde al tipo de acceso seleccionado.');
         }
+
+        await enterAppWithUser(data.user, 'home', profile);
     } catch (error) {
-        console.error('No se pudo restaurar la sesión:', error);
+        try { await supabaseClient.auth.signOut(); } catch (_) {}
+        showLoginScreen(error.message || 'No se pudo verificar el acceso.');
+        $('password').value = '';
+    } finally {
+        boton.disabled = false;
+    }
+};
+
+// Validar también las sesiones restauradas y las cuentas ya abiertas.
+async function enterAppWithUser(user, requestedPage = 'home', verifiedProfile = null) {
+    try {
+        const profile = verifiedProfile || await getApprovedProfile(user);
+        applyRoleAccess(user, profile);
         $('authLoading').hidden = true;
-        $('login').hidden = false;
-        $('loginError').textContent = 'No se pudo verificar tu sesión. Inicia sesión nuevamente.';
+        $('login').hidden = true;
+        $('app').hidden = false;
+        const nombre = String(profile.full_name || '').trim();
+        $('currentUser').textContent = nombre ||
+            (isAdminRole() ? 'Administrador' : 'Trabajador');
+
+        const allowedPages = ['home', 'pos', 'inventoryPage', 'historyPage', 'workersPage', 'ownerSettingsPage', 'helpPage'];
+        let page = allowedPages.includes(requestedPage) ? requestedPage : 'home';
+        if (['inventoryPage', 'workersPage', 'ownerSettingsPage'].includes(page) && !isAdminRole()) {
+            page = 'home';
+        }
+        // Nunca mostrar un caché ajeno antes de cargar datos autorizados.
+        products = [];
+        cart = [];
+        showPage(page);
+        await loadProductsFromSupabase();
+        await loadBusinessSettings();
+        return true;
+    } catch (error) {
+        showLoginScreen(error.message || 'No se pudo comprobar tu acceso.');
+        try { await supabaseClient.auth.signOut(); } catch (_) {}
+        return false;
     }
 }
 
-// ======================================
-// CERRAR SESION
-// ======================================
+async function restoreAuthSession() {
+    if (initialRecoveryLink || passwordRecoveryActive) {
+        showPasswordRecoveryScreen();
+        return;
+    }
+    if (!supabaseClient) {
+        showLoginScreen('Supabase no está configurado correctamente.');
+        return;
+    }
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data?.session?.user) {
+            const savedPage = sessionStorage.getItem('ic_current_page') || 'home';
+            await enterAppWithUser(data.session.user, savedPage);
+        } else {
+            showLoginScreen();
+        }
+    } catch (error) {
+        console.error('No se pudo restaurar la sesión:', error);
+        showLoginScreen('No se pudo verificar tu sesión. Inicia sesión nuevamente.');
+    }
+}
 
 async function logout() {
     closeBarcodeCamera();
@@ -1366,17 +1519,83 @@ async function logout() {
             return;
         }
     }
-    cart = [];
     sessionStorage.removeItem('ic_current_page');
-    currentRole = null;
-    currentEmail = null;
-    $('inventoryNav').hidden = false;
-    $('inventoryQuick').hidden = false;
-    $('currentRole').textContent = '';
-    $('app').hidden = true;
-    $('login').hidden = false;
     $('loginForm').reset();
-    $('loginError').textContent = '';
+    showLoginScreen();
+}
+
+// Administración de solicitudes. La base de datos aplica la RLS del administrador.
+async function loadWorkers() {
+    if (!isAdminRole() || $('app').hidden) return;
+    const status = $('workersStatus');
+    const tbody = $('workersList');
+    status.textContent = 'Consultando solicitudes...';
+    tbody.replaceChildren();
+    try {
+        const { data, error } = await supabaseClient
+            .from('ic_profiles')
+            .select('id, full_name, email, role, status, created_at')
+            .eq('role', 'worker')
+            .order('created_at', { ascending: false });
+        if (error) throw error;
+        if (!isAdminRole() || $('app').hidden) return;
+
+        const personas = data || [];
+        const pendientes = personas.filter(p => p.status === 'pending').length;
+        status.textContent = personas.length + ' trabajador(es) · ' +
+            pendientes + ' pendiente(s).';
+        if (!personas.length) {
+            const tr = el('tr');
+            const td = el('td', 'Todavía no hay trabajadores registrados.');
+            td.colSpan = 4;
+            tr.append(td);
+            tbody.append(tr);
+            return;
+        }
+
+        personas.forEach(p => {
+            const tr = el('tr');
+            const estado = p.status === 'approved' ? 'Aprobado' :
+                p.status === 'pending' ? 'Pendiente' : 'Rechazado';
+            cells(tr, [p.full_name || 'Sin nombre', p.email || '-', estado]);
+            const acciones = el('td');
+            if (p.status !== 'approved') {
+                acciones.append(btn('Aprobar', () => changeWorkerStatus(p, 'approved'), 'green'));
+            }
+            if (p.status !== 'rejected') {
+                acciones.append(btn('Rechazar', () => changeWorkerStatus(p, 'rejected'), 'red'));
+            }
+            tr.append(acciones);
+            tbody.append(tr);
+        });
+    } catch (error) {
+        console.error('Error al consultar trabajadores:', error);
+        status.textContent = 'No se pudieron consultar trabajadores: ' + error.message;
+    }
+}
+
+let workerChangeBusy = false;
+async function changeWorkerStatus(person, newStatus) {
+    if (!isAdminRole() || workerChangeBusy || !['approved', 'rejected'].includes(newStatus)) return;
+    const verbo = newStatus === 'approved' ? 'aprobar' : 'rechazar';
+    if (!confirm('¿Deseas ' + verbo + ' a ' + (person.email || 'este trabajador') + '?')) return;
+    workerChangeBusy = true;
+    $('workersStatus').textContent = 'Guardando decisión en Supabase...';
+    try {
+        const { data, error } = await supabaseClient
+            .from('ic_profiles')
+            .update({ status: newStatus })
+            .eq('id', person.id)
+            .eq('role', 'worker')
+            .select('id, status');
+        if (error) throw error;
+        if (!data || !data.length) throw new Error('La base de datos no autorizó el cambio.');
+        await loadWorkers();
+    } catch (error) {
+        $('workersStatus').textContent = 'No se pudo actualizar: ' + error.message;
+    } finally {
+        workerChangeBusy = false;
+    }
 }
 
 // ======================================
@@ -1384,8 +1603,8 @@ async function logout() {
 // ======================================
 
 function showPage(id) {
-    if (id === 'inventoryPage' && currentRole !== 'admin') {
-        alert('Acceso restringido: solo el administrador puede gestionar el inventario.');
+    if (['inventoryPage', 'workersPage', 'ownerSettingsPage'].includes(id) && !isAdminRole()) {
+        alert('Acceso restringido: esta sección es solo del administrador.');
         return;
     }
     sessionStorage.setItem('ic_current_page', id);
@@ -1400,10 +1619,16 @@ function showPage(id) {
         home:'Panel principal',
         pos:'Punto de venta',
         inventoryPage:'Inventario',
-        historyPage:'Historial y reportes'
+        historyPage:'Historial y reportes',
+        workersPage:'Aprobación de trabajadores',
+        ownerSettingsPage:'Configuración del dueño',
+        helpPage:'Ayuda y soporte'
     })[id];
 
     renderAll();
+    if (id === 'workersPage') loadWorkers();
+    if (id === 'ownerSettingsPage') renderOwnerSettingsForm();
+    if (id === 'helpPage') renderSupportHelp();
     // Dejar listo el campo del lector al entrar a cada módulo.
     if (id === 'pos') $('salesBarcode').focus();
     if (id === 'inventoryPage') $('inventoryBarcode').focus();
@@ -1722,6 +1947,23 @@ function renderCart() {
 
 // METODOS DE PAGO Y QR CON CONFIRMACION MANUAL
 let checkoutBusy = false;
+// Una solicitud identifica UN intento de venta, aunque el navegador reintente.
+let ventaSolicitudPendiente = null;
+let ventaContenidoPendiente = null;
+function generarUUIDVenta() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+    }
+    if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+        throw new Error('El navegador no puede generar un identificador seguro de venta.');
+    }
+    const b = new Uint8Array(16);
+    window.crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64;
+    b[8] = (b[8] & 63) | 128;
+    const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+    return [h.slice(0,8), h.slice(8,12), h.slice(12,16), h.slice(16,20), h.slice(20)].join('-');
+}
 let lastPrintedSale = null;
 const checkoutDialog = $('checkoutDialog');
 function openCheckout() {
@@ -1877,15 +2119,25 @@ async function finishSale(output = 'print') {
         }));
 
         // REGISTRAR VENTA Y DESCONTAR STOCK
-        // TODO SE EJECUTA EN SUPABASE
+        // TODO SE EJECUTA EN SUPABASE (RPC CON ID DE SOLICITUD)
 
+        const contenido = {
+            p_detalles: detalles,
+            p_cliente_dni: $('customerDni').value.trim() || null,
+            p_cliente_nombre: $('customerName').value.trim() || null
+        };
+        const firma = JSON.stringify(contenido);
+        if (ventaSolicitudPendiente && ventaContenidoPendiente !== firma) {
+            throw new Error('Hay una venta pendiente con otros productos o cliente. ' +
+                'Revisa el historial antes de iniciar una venta distinta.');
+        }
+        if (!ventaSolicitudPendiente) {
+            ventaSolicitudPendiente = generarUUIDVenta();
+            ventaContenidoPendiente = firma;
+        }
         const { data, error } = await supabaseClient.rpc(
-            'registrar_venta',
-            {
-                p_detalles: detalles,
-                p_cliente_dni: $('customerDni').value.trim() || null,
-                p_cliente_nombre: $('customerName').value.trim() || null
-            }
+            'registrar_venta_segura',
+            { ...contenido, p_solicitud: ventaSolicitudPendiente }
         );
 
         if (error) throw error;
@@ -1915,7 +2167,10 @@ async function finishSale(output = 'print') {
             }))
         };
 
-        // Venta confirmada por Supabase: conservar ticket para reimpresión.
+        // Venta confirmada por Supabase. Un siguiente carrito será otra venta.
+        ventaSolicitudPendiente = null;
+        ventaContenidoPendiente = null;
+        // Conservar ticket para reimpresión.
         lastPrintedSale = venta;
         $('reprintLastButton').hidden = false;
         $('downloadLastButton').hidden = false;
@@ -2344,10 +2599,10 @@ async function downloadSale(s) {
     function seal(){const out=document.createElement('canvas');out.width=W;out.height=Math.min(H,Math.max(100,y+pad));out.getContext('2d').drawImage(canvas,0,0);const raw=atob(out.toDataURL('image/jpeg',.94).split(',')[1]);pages.push({h:out.height,bytes:Uint8Array.from(raw,c=>c.charCodeAt(0))});}
     function ensure(h){if(y+h+pad>H){seal();begin();}}
     function text(value,bold=false,center=false){ctx.font=(bold?'bold ':'')+'25px Arial, sans-serif';const max=W-2*pad;let row='';const lines=[];for(const ch of String(value??'')){if(ch==='\n'){lines.push(row);row='';continue;}if(ctx.measureText(row+ch).width>max && row){lines.push(row);row='';}row+=ch;}lines.push(row);for(const l of lines){ensure(lineHeight);ctx.font=(bold?'bold ':'')+'25px Arial, sans-serif';ctx.textAlign=center?'center':'left';ctx.textBaseline='top';ctx.fillText(l,center?W/2:pad,y);y+=lineHeight;}}
-    begin();text('IMPORTACIONES CÁRDENAS',true,true);text('Ticket interno N.º '+s.id,false,true);text(new Date(s.date).toLocaleString('es-PE'),false,true);
+    begin();text(businessSettings.name || DEFAULT_BUSINESS_SETTINGS.name,true,true);if(businessSettings.address)text(businessSettings.address,false,true);if(businessSettings.phone)text('Tel: '+businessSettings.phone,false,true);text('Ticket interno N.º '+s.id,false,true);text(new Date(s.date).toLocaleString('es-PE'),false,true);
     text(s.clienteNombre?'Cliente: '+s.clienteNombre:'Cliente general');if(s.clienteDni)text('DNI: '+s.clienteDni);text('Método de pago: '+(s.paymentMethod||'No especificado'));text('Pago: '+(s.paymentStatus||'Confirmado manualmente'));text('────────────────────────');
     for(const d of s.details||[]){text(d.name);text(d.quantity+' x '+money(d.price)+'   = '+money(d.subtotal));}
-    text('────────────────────────');text('TOTAL: '+money(s.total),true);text('Gracias por su compra',false,true);text('No es comprobante tributario',false,true);
+    text('────────────────────────');text('TOTAL: '+money(s.total),true);text(businessSettings.ticket_message || 'Gracias por su compra',false,true);text('No es comprobante tributario',false,true);
     const key=PAYMENT_QR_KEYS[s.paymentMethod], qr=key?localStorage.getItem(key):null;
     if(qr){const im=new Image();await new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;im.src=qr;});if(im.naturalWidth){ensure(290);text('QR de pago: '+s.paymentMethod,false,true);const scale=220/Math.max(im.naturalWidth,im.naturalHeight);const iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.drawImage(im,(W-iw)/2,y,iw,ih);y+=ih+12;}}
     seal();
@@ -2362,11 +2617,13 @@ async function downloadSale(s) {
 
 function printSale(s) {
     const r = $('receipt');
-    const NOMBRE_NEGOCIO = "Importaciones Cárdenas";
-    const MENSAJE_TICKET = "Gracias por su compra";
+    const NOMBRE_NEGOCIO = businessSettings.name || DEFAULT_BUSINESS_SETTINGS.name;
+    const MENSAJE_TICKET = businessSettings.ticket_message || DEFAULT_BUSINESS_SETTINGS.ticket_message;
 
     r.replaceChildren(
         el('h2', NOMBRE_NEGOCIO),
+        el('p', businessSettings.address || ''),
+        el('p', businessSettings.phone ? 'Tel: ' + businessSettings.phone : ''),
         el('p', 'Ticket interno N.º ' + s.id),
         el('p', new Date(s.date).toLocaleString('es-PE')),
         el('p', s.clienteNombre ? 'Cliente: ' + s.clienteNombre : 'Cliente general'),
@@ -2847,8 +3104,218 @@ async function openBarcodeCamera(mode) {
     }
 }
 
+// ======================================
+// 22. CONFIGURACIÓN DEL DUEÑO, SOPORTE Y RECUPERACIÓN
+// ======================================
+function cleanBusinessString(value, max = 250) {
+    return String(value == null ? '' : value).trim().slice(0, max);
+}
+
+function applyBusinessBrand() {
+    const name = businessSettings.name || DEFAULT_BUSINESS_SETTINGS.name;
+    document.querySelector('.brand').textContent = '▣ ' + name;
+    document.querySelector('.login-brand h1').textContent = name;
+    document.querySelector('.login-brand .muted').textContent = businessSettings.slogan || DEFAULT_BUSINESS_SETTINGS.slogan;
+    if (currentRole) $('currentRole').textContent = name + ' · ' + (isAdminRole() ? 'ADMINISTRADOR' : 'TRABAJADOR');
+    document.title = name + ' · Ventas e inventario';
+    renderSupportHelp();
+}
+
+async function loadBusinessSettings() {
+    if (!supabaseClient || !currentRole) return;
+    try {
+        const { data, error } = await supabaseClient
+            .from('ic_company_settings').select('*').limit(1).maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('No se encontró la configuración del negocio.');
+        businessSettingsCanSaveSupportEmail = Object.prototype.hasOwnProperty.call(data, 'support_email');
+        businessSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...data };
+        applyBusinessBrand();
+        if (isAdminRole()) renderOwnerSettingsForm();
+    } catch (error) {
+        console.warn('Configuración de negocio no disponible:', error);
+        // La venta puede continuar aunque no se puedan leer los datos de marca.
+        applyBusinessBrand();
+        if (isAdminRole()) $('ownerSettingsStatus').textContent = 'No se pudo consultar la configuración: ' + error.message;
+    }
+}
+
+function renderOwnerSettingsForm() {
+    if (!isAdminRole() || $('app').hidden) return;
+    $('ownerName').value = businessSettings.name || '';
+    $('ownerSlogan').value = businessSettings.slogan || '';
+    $('ownerAddress').value = businessSettings.address || '';
+    $('ownerPhone').value = businessSettings.phone || '';
+    $('ownerSupportEmail').value = businessSettings.support_email || '';
+    $('ownerTicketMessage').value = businessSettings.ticket_message || '';
+    $('ownerSupportEmail').disabled = !businessSettingsCanSaveSupportEmail;
+    $('ownerEmailNote').textContent = businessSettingsCanSaveSupportEmail
+      ? 'Este correo debe pertenecer al negocio. Comprueba personalmente que puede recibir mensajes.'
+      : 'Para activar el correo de soporte, primero se debe ejecutar el SQL opcional de configuración.';
+}
+
+$('ownerSettingsForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!isAdminRole() || !supabaseClient) return;
+    const status = $('ownerSettingsStatus');
+    const button = $('saveOwnerSettingsButton');
+    const payload = {
+        name: cleanBusinessString($('ownerName').value, 120),
+        slogan: cleanBusinessString($('ownerSlogan').value, 160),
+        address: cleanBusinessString($('ownerAddress').value, 250),
+        phone: cleanBusinessString($('ownerPhone').value, 32),
+        ticket_message: cleanBusinessString($('ownerTicketMessage').value, 180)
+    };
+    if (!payload.name) { status.textContent = 'Escribe el nombre del negocio.'; return; }
+    if (businessSettingsCanSaveSupportEmail) {
+        const email = cleanBusinessString($('ownerSupportEmail').value, 254).toLowerCase();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            status.textContent = 'Escribe una dirección de correo válida.';
+            return;
+        }
+        payload.support_email = email || null;
+    }
+    button.disabled = true;
+    status.textContent = 'Guardando configuración en Supabase...';
+    try {
+        const id = businessSettings.id || 1;
+        const { data, error } = await supabaseClient
+            .from('ic_company_settings').update(payload).eq('id', id).select('*').maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('La política de seguridad no permitió modificar la configuración.');
+        businessSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...data };
+        applyBusinessBrand();
+        status.textContent = 'Configuración guardada. El diseño y los tickets ya utilizan estos datos.';
+    } catch (error) {
+        status.textContent = 'No se pudo guardar: ' + error.message;
+    } finally { button.disabled = false; }
+});
+
+function renderSupportHelp() {
+    const email = cleanBusinessString(businessSettings.support_email || '', 254);
+    const phone = cleanBusinessString(businessSettings.phone || '', 32);
+    const emailA = $('supportEmailAction');
+    const phoneA = $('supportPhoneAction');
+    if (!emailA || !phoneA) return;
+    emailA.hidden = !email;
+    phoneA.hidden = !phone;
+    if (email) emailA.href = 'mailto:' + encodeURIComponent(email) + '?subject=Ayuda%20Importaciones%20Cardenas';
+    if (phone) phoneA.href = 'tel:' + phone.replace(/[^+\d]/g, '');
+    $('supportContactStatus').textContent = email || phone
+       ? 'Contacto del negocio: ' + [email, phone].filter(Boolean).join(' · ')
+       : 'El dueño aún no configuró correo ni teléfono de soporte.';
+}
+
+function showForgotPasswordForm() {
+    $('loginCredentials').hidden = true;
+    $('forgotPasswordForm').hidden = false;
+    $('recoveryEmail').value = $('username').value.trim();
+    $('recoverySendStatus').textContent = '';
+    $('recoveryEmail').focus();
+}
+$('forgotPasswordLink').addEventListener('click', showForgotPasswordForm);
+$('cancelRecoveryButton').addEventListener('click', () => {
+    $('forgotPasswordForm').hidden = true;
+    $('loginCredentials').hidden = false;
+    $('loginError').textContent = '';
+});
+$('forgotPasswordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const status = $('recoverySendStatus');
+    const button = $('sendRecoveryButton');
+    if (!supabaseClient) { status.textContent = 'Supabase no está disponible.'; return; }
+    // El archivo file:// no sirve como destino seguro para mensajes de recuperación.
+    if (location.protocol !== 'https:' && !(location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        status.textContent = 'Abre el sistema desde tu dominio HTTPS de Netlify. Los enlaces de recuperación no funcionan desde un archivo local.';
+        return;
+    }
+    const email = $('recoveryEmail').value.trim();
+    button.disabled = true;
+    status.textContent = 'Solicitando enlace...';
+    try {
+        // Usamos exactamente el origen registrado en Supabase (sin barra final).
+        // Ambos dominios autorizados pueden solicitar la recuperación.
+        const redirectTo = window.location.origin;
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        status.textContent = 'Si el correo corresponde a una cuenta registrada, recibirás instrucciones. Revisa también Spam. Para recibir correos reales, se necesita SMTP y el dominio autorizado en Supabase.';
+    } catch (error) {
+        status.textContent = 'No se pudo solicitar el enlace: ' + error.message;
+    } finally { button.disabled = false; }
+});
+
+function showPasswordRecoveryScreen() {
+    passwordRecoveryActive = true;
+    $('authLoading').hidden = true;
+    $('login').hidden = true;
+    $('app').hidden = true;
+    $('recoveryPasswordScreen').hidden = false;
+}
+
+$('setNewPasswordForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const status = $('newRecoveryStatus');
+    const button = $('saveNewPasswordButton');
+    const pass = $('newRecoveryPassword').value;
+    if (pass.length < 8 || pass !== $('confirmRecoveryPassword').value) {
+        status.textContent = 'Las contraseñas deben coincidir y tener por lo menos 8 caracteres.';
+        return;
+    }
+    if (!supabaseClient) { status.textContent = 'Supabase no está disponible.'; return; }
+    button.disabled = true;
+    status.textContent = 'Guardando contraseña...';
+    try {
+        // Supabase confirma primero el enlace; no cambiamos permisos ni aprobaciones.
+        const { data: userResult, error: userError } = await supabaseClient.auth.getUser();
+        if (userError || !userResult?.user) throw new Error('El enlace venció o no es válido. Solicita uno nuevo.');
+        const { error } = await supabaseClient.auth.updateUser({ password: pass });
+        if (error) throw error;
+        await supabaseClient.auth.signOut();
+        passwordRecoveryActive = false;
+        window.history.replaceState({}, '', window.location.pathname);
+        $('setNewPasswordForm').reset();
+        showLoginScreen('Contraseña actualizada. Inicia sesión con tu nueva contraseña.');
+    } catch (error) {
+        status.textContent = 'No se pudo cambiar la contraseña: ' + error.message;
+    } finally { button.disabled = false; }
+});
+
+// Permitir volver al acceso si el enlace venció, evitando quedar atrapado
+// en el formulario de recuperación. No modifica ninguna cuenta de usuario.
+$('exitPasswordRecoveryButton').addEventListener('click', async () => {
+    passwordRecoveryActive = false;
+    if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (error) { console.warn('No se pudo cerrar la sesión:', error); }
+    }
+    window.history.replaceState({}, '', window.location.pathname);
+    $('setNewPasswordForm').reset();
+    $('newRecoveryStatus').textContent = '';
+    showLoginScreen();
+});
+
+// Se recibe al regresar desde el enlace de recuperación de Supabase.
+if (supabaseClient) {
+    supabaseClient.auth.onAuthStateChange((event) => {
+        if (event === 'PASSWORD_RECOVERY') showPasswordRecoveryScreen();
+    });
+}
+
 // Al cargar la página, recuperar la sesión de Supabase antes de mostrar el acceso.
 restoreAuthSession();
+
+// Revalidar al regresar a la pestaña, por si el administrador revocó el acceso.
+document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !currentRole || !supabaseClient) return;
+    try {
+        const { data, error } = await supabaseClient.auth.getUser();
+        if (error || !data?.user) throw new Error('Sesión caducada. Ingresa nuevamente.');
+        const profile = await getApprovedProfile(data.user);
+        if (profile.role !== currentRole) throw new Error('Tus permisos cambiaron. Ingresa nuevamente.');
+    } catch (error) {
+        showLoginScreen(error.message || 'Tu acceso ya no está autorizado.');
+        try { await supabaseClient.auth.signOut(); } catch (_) {}
+    }
+});
 
 </script>
 </body>
