@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMPORTACIONES CÁRDENAS — V6.0</title>
+<title>IMPORTACIONES CÁRDENAS — V6.7 · Ventas e inventario multiempresa</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
@@ -812,6 +812,535 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 .ic-help-detail p {margin:12px 0 2px;color:#cbd5e1;}
 @media(max-width:750px){.ic-form-grid,.ic-guide-grid{grid-template-columns:1fr}.ic-section-heading{display:block}.ic-mini-tag{margin-bottom:12px}}
 
+
+/* MÓDULO MULTIEMPRESA V6.4 — ventas seguras, solicitudes de trabajadores, conserva legado */
+#multiEmpresaMode { max-width:1100px;margin:18px auto;padding:0 16px 48px; }
+#multiEmpresaMode .multi-header { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0 20px; }
+#multiEmpresaMode h1 { margin:0 0 5px; }
+#multiEmpresaMode .multi-header-actions { display:flex;gap:8px;flex-wrap:wrap; }
+#multiEmpresaMode .multi-controls { display:flex;align-items:end;gap:12px;flex-wrap:wrap; }
+#multiEmpresaMode .multi-controls label { flex:1 1 220px; }
+#multiEmpresaMode input,#multiEmpresaMode select { width:100%; margin-top:6px;background:#0b1324;color:#f8fafc;border:1px solid rgba(148,163,184,.35); }
+#multiEmpresaMode button { cursor:pointer; }
+#multiEmpresaMode .multi-notice { border-left:3px solid #f59e0b;padding:12px 14px;background:rgba(245,158,11,.08);margin:0 0 14px;border-radius:7px; }
+#multiEmpresaMode .multi-table-wrap { overflow-x:auto; }
+#multiEmpresaMode table { width:100%;min-width:510px;border-collapse:collapse; }
+#multiEmpresaMode td,#multiEmpresaMode th { padding:12px 9px;text-align:left;border-bottom:1px solid var(--line); }
+#multiEmpresaMode form .multi-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+#multiEmpresaMode .multi-actions {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;}
+#multiEmpresaMode .multi-edit { font-size:12px;padding:6px 10px; }
+#multiEmpresaMode .multi-status { margin-top:12px;min-height:20px;color:#93c5fd; }
+@media(max-width:620px){#multiEmpresaMode form .multi-fields{grid-template-columns:1fr;}#multiEmpresaMode{padding:0 10px 24px;}}
+
+/* V6.4: paneles separados por empresa; responsive sin cambiar el sistema original */
+#multiEmpresaMode [hidden],#multiWorkerRequestPanel[hidden]{display:none!important}
+#multiEmpresaMode .multi-module-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+#multiEmpresaMode .multi-module-grid .panel{min-width:0;margin:0}
+#multiEmpresaMode .multi-inline-input{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+#multiEmpresaMode .multi-inline-input label{flex:1 1 155px}
+#multiEmpresaMode .multi-inline-input input,#multiEmpresaMode .multi-inline-input select{min-width:0}
+#multiEmpresaMode .multi-cart-line{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+#multiEmpresaMode .multi-cart-line button{flex:none}
+#multiEmpresaMode .multi-small{font-size:12px;line-height:1.5}
+#multiEmpresaMode .multi-sales-history{margin-top:10px;max-height:240px;overflow:auto}
+#multiWorkerRequestPanel{max-width:720px;margin:8vh auto;padding:0 16px}
+#multiWorkerRequestPanel .multi-small{font-size:12px;line-height:1.5}
+#multiWorkerRequestPanel input,#multiWorkerRequestPanel select{width:100%;margin:6px 0 12px}
+#multiWorkerRequestPanel .multi-actions{display:flex;flex-wrap:wrap;gap:9px}
+#multiSignUpDetails{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#multiSignUpDetails summary{cursor:pointer;color:#93c5fd;font-size:13px}
+#multiSignUpDetails input{width:100%;margin:7px 0}
+@media(max-width:860px){#multiEmpresaMode .multi-module-grid{grid-template-columns:1fr}}
+
+
+/* V6.6: diseño tipo Panel Administrador para negocios multiempresa (sin tocar lógica Supabase) */
+#multiEmpresaMode {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    margin: 0;
+    max-width: none;
+    padding: 0;
+}
+#multiEmpresaMode[hidden], #multiWorkerRequestPanel[hidden] {
+    display: none !important;
+}
+#multiEmpresaMode .multi-sidebar {
+    background: linear-gradient(180deg, #090e1b 0%, #060913 100%);
+    padding: 24px 16px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+}
+#multiEmpresaMode .multi-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 6px 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+}
+#multiEmpresaMode .multi-app-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-weight: 900;
+    font-size: 16px;
+    color: #061220;
+    background: linear-gradient(135deg, var(--accent), var(--blue));
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22);
+}
+#multiEmpresaMode .multi-sidebar-brand strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+#multiEmpresaMode .multi-sidebar-brand small {
+    display: block;
+    font-size: 11px;
+    color: var(--blue);
+    margin-top: 3px;
+    font-weight: 600;
+}
+#multiEmpresaMode .multi-business-nav {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+#multiEmpresaMode .multi-business-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #94a3b8;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: none;
+    transform: none;
+}
+#multiEmpresaMode .multi-business-nav button:hover {
+    background: rgba(30, 41, 59, 0.65);
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.16);
+    box-shadow: none;
+    transform: none;
+}
+#multiEmpresaMode .multi-business-nav button.is-active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.04));
+    border-color: rgba(56, 189, 248, 0.32);
+    color: var(--blue);
+    box-shadow: inset 3px 0 0 var(--blue);
+}
+#multiEmpresaMode .multi-nav-badge {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+#multiEmpresaMode .multi-sidebar-footer {
+    display: grid;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+#multiEmpresaMode .multi-sidebar-footer button {
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    padding: 11px 12px;
+}
+#multiEmpresaMode .multi-main {
+    min-width: 0;
+    padding: 26px 30px 56px;
+}
+#multiEmpresaMode .multi-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 0 22px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+#multiEmpresaMode .multi-title-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+#multiEmpresaMode .multi-business-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #1e3a5f, #0f2542);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--blue);
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+}
+#multiEmpresaMode .multi-title-block h1 {
+    font-size: clamp(20px, 2.5vw, 25px);
+    margin: 0 0 4px;
+    color: #f8fafc;
+    overflow-wrap: anywhere;
+}
+#multiEmpresaMode .multi-title-block p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+#multiEmpresaMode .multi-header-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+#multiEmpresaMode .multi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: #0b1324;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+#multiEmpresaMode .multi-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+}
+#multiEmpresaMode #multiBusinessClock {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+#multiEmpresaMode .multi-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 22px;
+}
+#multiEmpresaMode .multi-kpi {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(17, 26, 46, 0.96), rgba(11, 17, 32, 0.98));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+}
+#multiEmpresaMode .multi-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--blue);
+}
+#multiEmpresaMode .multi-kpi:nth-child(1) {
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.14), rgba(11, 17, 32, 0.98) 65%);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+#multiEmpresaMode .multi-kpi:nth-child(1)::before { background: var(--green); }
+#multiEmpresaMode .multi-kpi:nth-child(1) strong { color: var(--green); }
+#multiEmpresaMode .multi-kpi:nth-child(2)::before { background: var(--blue); }
+#multiEmpresaMode .multi-kpi:nth-child(2) strong { color: var(--blue); }
+#multiEmpresaMode .multi-kpi:nth-child(3)::before { background: #38bdf8; }
+#multiEmpresaMode .multi-kpi:nth-child(3) strong { color: #7dd3fc; }
+#multiEmpresaMode .multi-kpi:nth-child(4)::before { background: var(--accent); }
+#multiEmpresaMode .multi-kpi:nth-child(4) strong { color: var(--accent); }
+#multiEmpresaMode .multi-kpi span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+#multiEmpresaMode .multi-kpi strong {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+#multiEmpresaMode .multi-kpi small {
+    font-size: 12px;
+    color: var(--muted);
+}
+#multiEmpresaMode .multi-quick-section {
+    margin-bottom: 22px;
+}
+#multiEmpresaMode .multi-quick-section h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #f1f5f9;
+}
+#multiEmpresaMode .multi-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+#multiEmpresaMode .multi-quick-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 16px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #152136, #0d1526);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: #f8fafc;
+    text-align: left;
+    box-shadow: none;
+}
+#multiEmpresaMode .multi-quick-card:hover {
+    border-color: var(--blue);
+    background: linear-gradient(145deg, #1b2b46, #111c33);
+    box-shadow: 0 8px 22px rgba(56, 189, 248, 0.14);
+}
+#multiEmpresaMode .multi-quick-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: var(--blue);
+    font-size: 18px;
+}
+#multiEmpresaMode .multi-quick-card strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+}
+#multiEmpresaMode .multi-quick-card small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+#multiEmpresaMode .multi-notice {
+    border-left: 3px solid var(--accent);
+    background: rgba(245, 158, 11, 0.08);
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 11px 14px;
+    margin: 0 0 18px;
+}
+#multiEmpresaMode .multi-notice strong { color: #fcd34d; }
+#multiEmpresaMode .multi-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+#multiEmpresaMode .multi-section-heading h2 { margin: 0 0 3px; }
+#multiEmpresaMode .multi-section-heading p { margin: 0; font-size: 12px; }
+#multiEmpresaMode .multi-section-kicker {
+    display: block;
+    color: var(--blue);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+#multiEmpresaMode .multi-mini-indicator {
+    font-size: 11px;
+    color: #93c5fd;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 99px;
+    padding: 6px 11px;
+}
+#multiEmpresaMode .multi-controls {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+#multiEmpresaMode .multi-controls label { flex: 1 1 220px; font-size: 12px; color: #cbd5e1; font-weight: 600; }
+#multiEmpresaMode input, #multiEmpresaMode select {
+    width: 100%;
+    margin-top: 6px;
+    background: #090f1d;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+}
+#multiEmpresaMode .multi-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    margin-top: 12px;
+}
+#multiEmpresaMode table { width: 100%; min-width: 520px; border-collapse: collapse; }
+#multiEmpresaMode table th {
+    font-size: 11px;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #090f1d;
+    padding: 12px 10px;
+}
+#multiEmpresaMode table td { font-size: 13px; padding: 11px 10px; border-bottom: 1px solid var(--line); }
+#multiEmpresaMode form .multi-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#multiEmpresaMode .multi-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+#multiEmpresaMode .multi-edit { font-size: 12px; padding: 6px 10px; }
+#multiEmpresaMode .multi-status { margin-top: 12px; min-height: 20px; color: #93c5fd; overflow-wrap: anywhere; font-size: 13px; }
+#multiEmpresaMode #multiSalesStatus[data-error="true"] {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 10px 12px;
+    border-left: 3px solid #ef4444;
+    border-radius: 8px;
+}
+#multiEmpresaMode .multi-module-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+}
+#multiEmpresaMode .multi-module-grid .panel { min-width: 0; margin: 0; }
+#multiEmpresaMode .multi-inline-input { display: flex; gap: 9px; align-items: end; flex-wrap: wrap; }
+#multiEmpresaMode .multi-inline-input label { flex: 1 1 155px; font-size: 12px; color: #cbd5e1; }
+#multiEmpresaMode .multi-cart-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+#multiEmpresaMode .multi-cart-line button { flex: none; }
+#multiEmpresaMode .multi-small { font-size: 12px; line-height: 1.5; }
+#multiEmpresaMode .multi-sales-history { margin-top: 10px; max-height: 260px; overflow: auto; }
+#multiEmpresaMode #multiSalesPanel,
+#multiEmpresaMode #multiWorkersPanel,
+#multiEmpresaMode #multiHistoryPanel,
+#multiEmpresaMode #multiEmpresaEditor,
+#multiEmpresaMode #multiInventoryPanel { scroll-margin-top: 18px; }
+
+#multiWorkerRequestPanel { max-width: 720px; margin: 8vh auto; padding: 0 16px; }
+#multiWorkerRequestPanel .multi-small { font-size: 12px; line-height: 1.5; }
+#multiWorkerRequestPanel input, #multiWorkerRequestPanel select { width: 100%; margin: 6px 0 12px; }
+#multiWorkerRequestPanel .multi-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+#multiSignUpDetails { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+#multiSignUpDetails summary { cursor: pointer; color: #93c5fd; font-size: 13px; }
+#multiSignUpDetails input { width: 100%; margin: 7px 0; }
+
+@media (max-width: 1050px) {
+    #multiEmpresaMode .multi-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #multiEmpresaMode .multi-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+    #multiEmpresaMode .multi-module-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+    #multiEmpresaMode { grid-template-columns: 1fr; }
+    #multiEmpresaMode .multi-sidebar {
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+    #multiEmpresaMode .multi-business-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #multiEmpresaMode .multi-sidebar-footer { grid-template-columns: 1fr 1fr; }
+    #multiEmpresaMode .multi-main { padding: 16px 14px 36px; }
+    #multiEmpresaMode .multi-quick-grid { grid-template-columns: 1fr; }
+    #multiEmpresaMode form .multi-fields { grid-template-columns: 1fr; }
+}
+
+
+/* V6.7: navegación por vistas reales, sin saltos verticales ni módulos en Inicio. */
+#multiEmpresaMode .multi-main .multi-screen { display:none!important; }
+#multiEmpresaMode .multi-main[data-view="home"] .multi-screen[data-screen="home"]:not([hidden]),
+#multiEmpresaMode .multi-main[data-view="inventory"] .multi-screen[data-screen="inventory"]:not([hidden]),
+#multiEmpresaMode .multi-main[data-view="sale"] .multi-screen[data-screen="sale"]:not([hidden]),
+#multiEmpresaMode .multi-main[data-view="workers"] .multi-screen[data-screen="workers"]:not([hidden]),
+#multiEmpresaMode .multi-main[data-view="history"] .multi-screen[data-screen="history"]:not([hidden]) { display:block!important; }
+#multiEmpresaMode .multi-module-grid { display:block; margin:0; }
+#multiEmpresaMode .multi-module-grid > .panel { width:100%; }
+#multiEmpresaMode #multiSalesPanel { padding:22px; }
+#multiEmpresaMode .multi-pos-layout { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(310px,.82fr); align-items:start; gap:18px; }
+#multiEmpresaMode .multi-pos-catalog,#multiEmpresaMode .multi-pos-ticket { min-width:0; padding:18px; background:linear-gradient(180deg,#111d33,#0a1324); border:1px solid var(--line); border-radius:15px; }
+#multiEmpresaMode .multi-pos-ticket { position:sticky; top:18px; }
+#multiEmpresaMode .multi-pos-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+#multiEmpresaMode .multi-pos-head h3 { font-size:16px; color:#f8fafc; margin:0; }
+#multiEmpresaMode .multi-pos-search-label { font-size:12px; color:var(--muted); font-weight:700; }
+#multiEmpresaMode #multiSaleBuscar { width:100%; margin:6px 0 14px; }
+#multiEmpresaMode .multi-pos-product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(142px,1fr)); gap:10px; align-content:start; }
+#multiEmpresaMode .multi-pos-product { display:flex; flex-direction:column; gap:5px; text-align:left; min-height:149px; padding:14px; background:linear-gradient(160deg,#172841,#0e1a2d); color:#f8fafc; border:1px solid #29405b; border-radius:13px; overflow-wrap:anywhere; box-shadow:none; transform:none; }
+#multiEmpresaMode .multi-pos-product:hover:not(:disabled) { background:#19334f; border-color:var(--blue); box-shadow:0 7px 18px #38bdf825; }
+#multiEmpresaMode .multi-pos-product:disabled { opacity:.53; cursor:not-allowed; }
+#multiEmpresaMode .multi-pos-product strong { font-size:13px; line-height:1.35; }
+#multiEmpresaMode .multi-pos-product small { font-size:11px; }
+#multiEmpresaMode .multi-pos-product .multi-pos-price { margin-top:auto; font-size:19px; font-weight:800; color:var(--green); }
+#multiEmpresaMode .multi-pos-product .multi-pos-add-hint { font-size:11px; color:var(--blue); font-weight:700; }
+#multiEmpresaMode .multi-cart-units { border-radius:99px; background:#14334b; border:1px solid #245370; color:#7dd3fc; padding:5px 9px; font-size:11px; }
+#multiEmpresaMode .multi-cart-lines { min-height:135px; max-height:320px; overflow-y:auto; border-bottom:1px solid var(--line); }
+#multiEmpresaMode .multi-cart-line { gap:8px; font-size:12px; }
+#multiEmpresaMode .multi-cart-line span { overflow-wrap:anywhere; }
+#multiEmpresaMode .multi-cart-total { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:14px 0 8px; padding:14px; border-radius:12px; background:#10253a; border:1px solid #27526a; font-weight:700; }
+#multiEmpresaMode .multi-cart-total strong { color:#22d3ee; font-size:clamp(20px,2.5vw,28px); white-space:nowrap; }
+#multiEmpresaMode .multi-pos-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+#multiEmpresaMode .multi-pos-actions button { min-width:0; font-size:13px; padding:13px 10px; }
+#multiEmpresaMode .multi-finish-btn { width:100%; background:linear-gradient(135deg,#22d3ee,#38bdf8); color:#061220; font-size:14px; }
+#multiEmpresaMode .multi-finish-btn:disabled {opacity:.52;cursor:not-allowed;transform:none}
+#multiCheckoutDialog { width:min(94vw,540px); max-height:90dvh; padding:22px; background:linear-gradient(145deg,#0b1527,#10233a); border:2px solid #22d3ee; color:#f8fafc; }
+#multiCheckoutDialog .checkout-total { margin:12px 0 9px; }
+#multiCheckoutDialog .multi-checkout-inputs { margin:12px 0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#multiCheckoutDialog .multi-checkout-inputs label:first-child { grid-column:1/-1; }
+#multiCheckoutDialog .multi-checkout-inputs label { min-width:0; font-size:12px; color:#cbd5e1; }
+#multiCheckoutDialog input,#multiCheckoutDialog select { background:#091324; color:#f8fafc; }
+#multiCheckoutDialog .multi-payment-confirm { display:flex; align-items:flex-start; gap:10px; padding:10px 0; font-size:13px; font-weight:600; }
+#multiCheckoutDialog .multi-payment-confirm input { width:20px; height:20px; flex:none; margin:0; }
+#multiCheckoutDialog .multi-cancel-btn { display:block; margin:8px auto 0; width:100%; }
+#multiCheckoutDialog #multiCheckoutSuccess { text-align:center; }
+#multiCheckoutDialog .multi-sale-success-icon { font-size:32px; margin:10px auto; display:grid; place-items:center; width:62px; height:62px; border-radius:50%; color:#052e23; background:var(--green); }
+#multiCheckoutDialog #multiCheckoutSuccess h3 { margin:0 0 10px; }
+@media(max-width:960px) { #multiEmpresaMode .multi-pos-layout {grid-template-columns:minmax(0,1fr)} #multiEmpresaMode .multi-pos-ticket {position:static;} }
+@media(max-width:560px) { #multiEmpresaMode #multiSalesPanel {padding:13px} #multiEmpresaMode .multi-pos-catalog,#multiEmpresaMode .multi-pos-ticket {padding:12px} #multiEmpresaMode .multi-pos-product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} #multiEmpresaMode .multi-pos-product {padding:10px; min-height:134px} #multiEmpresaMode .multi-pos-actions {grid-template-columns:1fr} #multiCheckoutDialog {padding:15px} }
+@media print {#multiCheckoutDialog {display:none!important;} }
+
 </style>
 </head>
 
@@ -868,9 +1397,254 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
     <p id="recoverySendStatus" role="status" aria-live="polite"></p>
 </form>
 
+
+<details id="multiSignUpDetails">
+  <summary>¿No tienes cuenta? Crear cuenta de trabajador</summary>
+  <form id="multiSignUpForm">
+    <label>Correo electrónico<input type="email" id="multiSignUpEmail" autocomplete="email" required></label>
+    <label>Contraseña (mínimo 8 caracteres)<input type="password" id="multiSignUpPassword" autocomplete="new-password" minlength="8" required></label>
+    <button type="submit" id="multiSignUpButton">Crear cuenta</button>
+  </form>
+  <p id="multiSignUpStatus" class="muted" role="status"></p>
+  <p class="muted" style="font-size:12px">Podría requerirse confirmar el correo electrónico, según la configuración de Supabase. Después el dueño aprobará tu solicitud.</p>
+</details>
+
 <p id="loginError" style="color:#f87171" role="alert"></p>
 <p class="muted" style="text-align:center;font-size:12px">Los trabajadores nuevos necesitan aprobación del administrador antes de ingresar.</p>
 </div>
+</section>
+
+
+
+<!-- V6.4: cuenta autenticada que solicita la aprobación de su dueño -->
+<section id="multiWorkerRequestPanel" hidden aria-label="Solicitud de ingreso a una empresa">
+ <div class="panel">
+  <h1>Solicitar acceso a una empresa</h1>
+  <p id="multiRequestIdentity" class="muted"></p>
+  <p class="multi-small">Elige tu negocio y envía la solicitud. Solo su dueño podrá aprobarte. Mientras esté pendiente o rechazada, no podrás vender ni consultar sus productos.</p>
+  <label>Empresa<select id="multiRequestCompany"></select></label>
+  <div class="multi-actions">
+    <button type="button" class="green" id="multiRequestSend">Solicitar acceso</button>
+    <button type="button" id="multiRequestRefresh">Actualizar estado</button>
+    <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
+  </div>
+  <p id="multiRequestStatus" role="status" class="muted"></p>
+  <div id="multiRequestHistory" class="multi-small"></div>
+ </div>
+</section>
+
+<!-- PANEL PILOTO MULTIEMPRESA: datos reales protegidos por RLS en Supabase -->
+<section id="multiEmpresaMode" hidden aria-label="Panel multiempresa de prueba">
+  <aside class="multi-sidebar">
+    <div>
+      <div class="multi-sidebar-brand">
+        <span class="multi-app-icon" aria-hidden="true">IC</span>
+        <div>
+          <strong>IMPORTACIONES CÁRDENAS</strong>
+          <small>V6.7 · Multiempresa</small>
+        </div>
+      </div>
+      <nav class="multi-business-nav" aria-label="Navegación de la empresa">
+        <button type="button" class="is-active" onclick="multiGoToSection('multiTopAnchor')"><span>⌂ Inicio</span></button>
+        <button type="button" id="multiNavSale" onclick="multiGoToSection('multiSalesPanel')"><span>🛒 Nueva venta</span></button>
+        <button type="button" onclick="multiGoToSection('multiInventoryPanel')"><span>▦ Inventario</span></button>
+        <button type="button" id="multiNavHistory" onclick="multiGoToSection('multiHistoryPanel')"><span>▤ Historial y reportes</span></button>
+        <button type="button" id="multiNavWorkers" onclick="multiGoToSection('multiWorkersPanel')"><span>♙ Aprobar trabajadores</span><span class="multi-nav-badge" id="multiNavWorkersBadge" hidden>0</span></button>
+      </nav>
+    </div>
+    <div class="multi-sidebar-footer">
+      <button type="button" id="multiBackButton" onclick="closeMultiEmpresaPilot()" hidden>← Volver al sistema actual</button>
+      <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <div class="multi-main" id="multiTopAnchor" data-view="home">
+    <header class="multi-topbar">
+      <div class="multi-title-block">
+        <span class="multi-business-avatar" id="multiBusinessAvatar" aria-hidden="true">NP</span>
+        <div>
+          <h1 id="multiBusinessTitle">Mi negocio</h1>
+          <p id="multiBusinessSubtitle">GESTIONA TU EMPRESA DESDE UN SOLO LUGAR</p>
+        </div>
+      </div>
+      <div class="multi-header-pills">
+        <span class="multi-pill"><span class="dot"></span><span id="multiBusinessRole">Verificando acceso</span></span>
+        <span class="multi-pill" id="multiUsuario">Cuenta autenticada</span>
+        <time id="multiBusinessClock" aria-label="Fecha y hora de Perú">Hora de Perú</time>
+        <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div id="multiHomeView" class="multi-screen" data-screen="home">
+    <section class="multi-kpis" aria-label="Indicadores del negocio">
+      <article class="multi-kpi">
+        <span>Productos activos</span>
+        <strong id="multiKpiProducts">—</strong>
+        <small>En catálogo de la empresa</small>
+      </article>
+      <article class="multi-kpi" id="multiKpiSalesCard" hidden>
+        <span>Ventas visibles recientes</span>
+        <strong id="multiKpiSales">—</strong>
+        <small>Hasta las últimas 20 transacciones</small>
+      </article>
+      <article class="multi-kpi" id="multiKpiWorkersCard" hidden>
+        <span>Solicitudes pendientes</span>
+        <strong id="multiKpiWorkers">—</strong>
+        <small>Trabajadores por aprobar</small>
+      </article>
+      <article class="multi-kpi">
+        <span>Stock bajo (≤ 5)</span>
+        <strong id="multiKpiLowStock">—</strong>
+        <small>Requiere reposición urgente</small>
+      </article>
+    </section>
+
+    <section class="multi-quick-section" aria-label="Accesos principales">
+      <h2>Accesos principales</h2>
+      <div class="multi-quick-grid">
+        <button type="button" id="multiQuickSale" class="multi-quick-card" onclick="multiGoToSection('multiSalesPanel')">
+          <span class="multi-quick-icon">🛒</span>
+          <div><strong>Punto de venta (POS)</strong><small>Registrar venta y descontar stock</small></div>
+        </button>
+        <button type="button" class="multi-quick-card" onclick="multiGoToSection('multiInventoryPanel')">
+          <span class="multi-quick-icon">📦</span>
+          <div><strong>Control de Inventario</strong><small>Consultar y editar productos</small></div>
+        </button>
+        <button type="button" id="multiQuickHistory" class="multi-quick-card" onclick="multiGoToSection('multiHistoryPanel')">
+          <span class="multi-quick-icon">📊</span>
+          <div><strong>Historial de Ventas</strong><small>Últimos movimientos registrados</small></div>
+        </button>
+      </div>
+    </section>
+
+    <p class="multi-notice"><strong>Versión 6.7 · Modo Multiempresa.</strong> Este panel mantiene separada la información de cada negocio mediante políticas RLS en Supabase. Las ventas generan tickets internos.</p>
+    </div>
+
+    <div class="panel multi-inventory-panel multi-screen" data-screen="inventory" id="multiInventoryPanel">
+      <div class="multi-section-heading">
+        <div>
+          <span class="multi-section-kicker">CONTROL DE EMPRESA E INVENTARIO</span>
+          <h2>Inventario del negocio</h2>
+          <p class="muted">Selecciona tu empresa, consulta el stock y busca por nombre o código.</p>
+        </div>
+        <span class="multi-mini-indicator">Conectado a Supabase</span>
+      </div>
+      <div class="multi-controls">
+        <label>Empresa activa
+          <select id="multiEmpresaSelect" aria-label="Empresa activa"></select>
+        </label>
+        <label>Buscar por nombre o código
+          <input id="multiBuscar" type="search" autocomplete="off" placeholder="Escribe el nombre o código" oninput="renderMultiEmpresaProductos()">
+        </label>
+        <button type="button" onclick="loadMultiEmpresaProductos()">↻ Actualizar</button>
+      </div>
+      <p id="multiEmpresaDescripcion" class="muted" style="margin-top:12px"></p>
+      <p id="multiEmpresaEstado" class="multi-status" role="status" aria-live="polite"></p>
+      <div class="multi-table-wrap">
+        <table>
+          <thead><tr><th>Producto</th><th>Código</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acción</th></tr></thead>
+          <tbody id="multiEmpresaProductos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <section class="panel multi-screen" data-screen="inventory" id="multiEmpresaEditor" hidden style="margin-top:16px">
+      <span class="multi-section-kicker">ADMINISTRACIÓN DE CATÁLOGO</span>
+      <h2 id="multiProductoFormTitle">Registrar producto de esta empresa</h2>
+      <form id="multiProductoForm">
+        <div class="multi-fields">
+          <label>Nombre<input id="multiNombre" maxlength="200" required></label>
+          <label>Código<input id="multiCodigo" maxlength="120" required></label>
+          <label>Categoría<input id="multiCategoria" maxlength="120"></label>
+          <label>Precio (S/)<input id="multiPrecio" type="number" min="0" step="0.01" required></label>
+          <label>Stock<input id="multiStock" type="number" min="0" step="1" required></label>
+        </div>
+        <div class="multi-actions">
+          <button type="submit" class="green" id="multiGuardar">Guardar en la empresa</button>
+          <button type="button" onclick="resetMultiEmpresaProducto()">Nuevo / Cancelar edición</button>
+        </div>
+      </form>
+      <p class="muted" style="margin-top:10px">La edición establece el stock indicado. No descuenta ventas ni registra movimientos de caja.</p>
+    </section>
+
+    <div class="multi-module-grid">
+      <section class="panel multi-screen" data-screen="sale" id="multiSalesPanel" hidden aria-label="Ventas de la empresa">
+        <div class="multi-section-heading">
+          <div><span class="multi-section-kicker">PUNTO DE VENTA · CAJA Y COBROS</span>
+            <h2>🧾 Nueva venta</h2>
+            <p class="muted multi-small">Elige los productos y revisa tu venta antes de finalizar. El descuento de stock se realiza en el servidor.</p>
+          </div>
+          <span class="multi-mini-indicator">Venta de tu negocio</span>
+        </div>
+        <div class="multi-pos-layout">
+          <div class="multi-pos-catalog">
+            <div class="multi-pos-head"><h3>📦 Productos disponibles</h3><small class="muted" id="multiSaleProductCount">Catálogo</small></div>
+            <label class="multi-pos-search-label" for="multiSaleBuscar">Buscar por nombre o código</label>
+            <input type="search" id="multiSaleBuscar" autocomplete="off" placeholder="Buscar o escanear código…" oninput="renderMultiEmpresaProductos()">
+            <div id="multiSaleProducts" class="multi-pos-product-grid" aria-label="Productos para agregar a la venta"></div>
+          </div>
+          <div class="multi-pos-ticket">
+            <div class="multi-pos-head"><h3>🛒 Venta actual</h3><span id="multiCartUnits" class="multi-cart-units">0 productos</span></div>
+            <div id="multiCartLines" class="multi-cart-lines"></div>
+            <div class="multi-cart-total" aria-live="polite">
+              <span>Total estimado</span><strong id="multiCartTotal">S/ 0.00</strong>
+            </div>
+            <p class="muted multi-small">El servidor verifica los precios y el stock al confirmar.</p>
+            <div class="multi-pos-actions">
+              <button type="button" class="green multi-finish-btn" id="multiOpenCheckout">💳 Finalizar venta</button>
+              <button type="button" id="multiClearCart" class="ic-ghost">Vaciar carrito</button>
+            </div>
+            <p id="multiSalesStatus" class="multi-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <dialog id="multiCheckoutDialog" class="dialog-panel multi-checkout-dialog" aria-labelledby="multiCheckoutTitle">
+          <div class="dialog-head">
+            <h2 id="multiCheckoutTitle">💳 Finalizar venta</h2>
+            <button type="button" class="dialog-close" id="multiCheckoutClose" aria-label="Cerrar la ventana de cobro">✕</button>
+          </div>
+          <div id="multiCheckoutFields">
+            <div class="checkout-total"><span>Total a cobrar</span><strong id="multiCheckoutTotal">S/ 0.00</strong></div>
+            <p class="muted multi-small" id="multiCheckoutUnits">Revisa los artículos antes de registrar.</p>
+            <div class="multi-inline-input multi-checkout-inputs">
+              <label>Medio de pago<select id="multiPayment"><option>Efectivo</option><option>Yape</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option></select></label>
+              <label>DNI (opcional)<input id="multiCustomerDni" maxlength="8" inputmode="numeric" placeholder="8 dígitos"></label>
+              <label>Cliente (opcional)<input id="multiCustomerName" maxlength="120" placeholder="Nombre completo"></label>
+            </div>
+            <label class="multi-payment-confirm"><input type="checkbox" id="multiPaymentConfirmed"> Confirmo que he recibido y verificado el pago.</label>
+            <p id="multiCheckoutStatus" role="status" aria-live="polite" class="multi-status"></p>
+            <button type="button" class="green multi-finish-btn" id="multiConfirmSale">Confirmar y registrar venta</button>
+            <button type="button" class="ic-ghost multi-cancel-btn" id="multiCheckoutCancel">Volver a la venta</button>
+          </div>
+          <div id="multiCheckoutSuccess" hidden>
+            <div class="multi-sale-success-icon">✓</div>
+            <h3>Venta registrada correctamente</h3>
+            <p class="muted">Supabase confirmó el registro de la venta.</p>
+            <div class="checkout-total"><span>Total confirmado</span><strong id="multiCheckoutSuccessTotal">S/ 0.00</strong></div>
+            <button type="button" id="multiPrintLastSale" class="green multi-finish-btn" hidden>🖨 Imprimir ticket interno</button>
+            <button type="button" class="ic-ghost multi-cancel-btn" id="multiCheckoutDone">Cerrar</button>
+          </div>
+        </dialog>
+      </section>
+
+      <section class="panel multi-screen" data-screen="workers" id="multiWorkersPanel" hidden aria-label="Aprobaciones de trabajadores de la empresa">
+        <span class="multi-section-kicker">EQUIPO Y PERMISOS</span>
+        <h2>👥 Aprobación de trabajadores</h2>
+        <p class="muted multi-small">Solo el dueño/administrador de esta empresa puede aprobar, rechazar o desactivar trabajadores.</p>
+        <button type="button" id="multiRefreshWorkers">↻ Actualizar solicitudes</button>
+        <p id="multiWorkersStatus" class="multi-status" role="status"></p>
+        <div id="multiWorkersList" class="multi-sales-history"></div>
+      </section>
+    </div>
+
+    <section class="panel multi-screen" data-screen="history" id="multiHistoryPanel" hidden style="margin-top:16px">
+      <span class="multi-section-kicker">MOVIMIENTOS</span>
+      <h2>Últimas ventas de esta empresa</h2>
+      <button type="button" id="multiRefreshHistory">↻ Actualizar ventas</button>
+      <p class="muted multi-small">Cada trabajador solo puede consultar sus propias ventas; el dueño consulta las de su empresa.</p>
+      <p id="multiHistoryStatus" class="multi-status" role="status"></p>
+      <div class="multi-table-wrap"><table><thead><tr><th>Fecha</th><th>Venta</th><th>Pago</th><th>Total</th></tr></thead><tbody id="multiHistoryRows"></tbody></table></div>
+    </section>
+  </div>
 </section>
 
 <!-- Recuperación por enlace seguro de Supabase -->
@@ -911,6 +1685,7 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 <button data-page="workersPage" id="workersNav" hidden>♙ Aprobar trabajadores</button>
 <button data-page="ownerSettingsPage" id="ownerSettingsNav" hidden>⚙ Configuración del dueño</button>
 <button data-page="helpPage" id="helpNav">ⓘ Ayuda y soporte</button>
+<button type="button" id="multiPilotNav" hidden onclick="openMultiEmpresaPilot()">🏢 Empresas (piloto)</button>
 </nav>
 
 </aside>
@@ -1000,7 +1775,7 @@ oninput="renderProducts()">
 
 <div class="panel">
 <h2>▤ Ticket de venta actual</h2>
-<p class="muted" style="color:#22d3ee;font-size:12px">V6.0 · Cobro rápido con Enter · Accesos aprobados</p>
+<p class="muted" style="color:#22d3ee;font-size:12px">V6.3 · Cobro rápido con Enter · Accesos aprobados</p>
 <p class="muted" id="ticketUnits">0 unidades</p>
 <div class="ticket-top"><p class="total">
 TOTAL A PAGAR: S/ <span id="total">0.00</span>
@@ -1261,6 +2036,717 @@ let products = [];
 let sales = [];
 let cart = [];
 
+
+// ======================================
+// PILOTO MULTIEMPRESA (tabla public.productos)
+// NO reutiliza el RPC registrar_venta_segura de la tabla PRODUCTOS.
+// El aislamiento de datos lo decide RLS en Supabase, no el navegador.
+// ======================================
+let multiPilotOpen = false;
+let multiPilotFromLegacy = false;
+let multiPilotCompanies = [];
+let multiPilotMemberships = [];
+let multiPilotProducts = [];
+let multiPilotCompanyId = null;
+let multiPilotEditId = null;
+let multiPilotLoading = false;
+let multiPilotRequestNumber = 0;
+
+let multiCurrentUserId = null;
+let multiSaleCart = [];
+let multiSalePending = null;
+let multiSaleLastError = '';
+let multiSaleBusy = false;
+let multiLastSale = null;
+let multiWorkerRequestBusy = false;
+function multiCanSell() { return !!multiCurrentMembership() && ['administrador','trabajador'].includes(multiCurrentMembership().rol); }
+function multiPendingKey() { return 'ic_v64_pending_' + multiCurrentUserId + '_' + multiPilotCompanyId; }
+function multiRestorePendingSale() {
+    multiSalePending = null; multiSaleCart = [];
+    try {
+        const saved = sessionStorage.getItem(multiPendingKey());
+        if (saved) {
+            const data = JSON.parse(saved);
+            if (data && data.id && data.empresa_id === multiPilotCompanyId && Array.isArray(data.items)) {
+                multiSalePending = data;
+                multiSaleCart = data.items.map(i => ({id:i.id, quantity:i.quantity}));
+            }
+        }
+    } catch (e) { console.warn('No se pudo restaurar el intento de venta', e); }
+}
+function multiPersistPendingSale(data) {
+    multiSalePending = data;
+    try {
+        if (data) sessionStorage.setItem(multiPendingKey(), JSON.stringify(data));
+        else sessionStorage.removeItem(multiPendingKey());
+    } catch (e) { console.warn('No se pudo guardar el intento', e); }
+}
+function multiResetSaleState() {
+    multiSaleCart = []; multiSalePending = null; multiLastSale = null;
+    multiSaleLastError = '';
+    $('multiPrintLastSale').hidden = true;
+    $('multiPaymentConfirmed').checked = false;
+    $('multiSalesStatus').textContent = '';
+    $('multiCustomerDni').value = ''; $('multiCustomerName').value = '';
+    $('multiPayment').value = 'Efectivo';
+}
+
+
+function resetMultiPilotState() {
+    multiPilotOpen = false;
+    multiPilotFromLegacy = false;
+    multiPilotCompanies = [];
+    multiPilotMemberships = [];
+    multiPilotProducts = [];
+    multiPilotCompanyId = null;
+    multiPilotEditId = null;
+    multiCurrentUserId = null;
+    multiSaleCart = []; multiSalePending = null; multiLastSale = null;
+    multiSaleLastError = '';
+    $('multiEmpresaMode').hidden = true;
+    $('multiTopAnchor').dataset.view = 'home';
+    const checkout = $('multiCheckoutDialog');
+    if (checkout?.open) checkout.close();
+}
+
+async function getMultiPilotMemberships(userId) {
+    const { data, error } = await supabaseClient.from('miembros_empresa')
+        .select('empresa_id, rol, activo')
+        .eq('usuario_id', userId).eq('activo', true);
+    if (error) throw new Error('No se pudo consultar la membresía de la empresa: ' + error.message);
+    return (data || []).filter(x => ['administrador', 'trabajador'].includes(x.rol));
+}
+
+async function multiHasWorkerEnrollment(userId) {
+    // Se comprueba también la membresía INACTIVA: si el dueño revocó al trabajador,
+    // no debe volver al módulo antiguo usando por accidente un perfil heredado.
+    const {data:members,error:memberError} = await supabaseClient.from('miembros_empresa')
+        .select('empresa_id').eq('usuario_id',userId).limit(1);
+    if (memberError) throw memberError;
+    if (members?.length) return true;
+    try {
+        const {data:requests,error} = await supabaseClient.from('solicitudes_trabajadores')
+            .select('id').eq('usuario_id',userId).limit(1);
+        if (!error && requests?.length) return true;
+    } catch(_) {}
+    return false;
+}
+function multiCurrentMembership() {
+    return multiPilotMemberships.find(m => m.empresa_id === multiPilotCompanyId) || null;
+}
+function multiCanEdit() {
+    return !!multiCurrentMembership() && multiCurrentMembership().rol === 'administrador';
+}
+
+async function openMultiEmpresaPilot() {
+    if (!isAdminRole() || $('app').hidden) return;
+    const { data, error } = await supabaseClient.auth.getUser();
+    if (error || !data?.user) { alert('Vuelve a iniciar sesión.'); return; }
+    try {
+        const membership = await getMultiPilotMemberships(data.user.id);
+        await enterMultiEmpresaPilot(data.user, membership, true);
+    } catch (e) { alert('No se pudo abrir el módulo de empresas: ' + e.message); }
+}
+
+async function enterMultiEmpresaPilot(user, memberships, fromLegacy = false) {
+    const { data, error } = await supabaseClient.from('empresas')
+        .select('id, nombre').order('nombre');
+    if (error) throw new Error('No se pudieron consultar las empresas: ' + error.message);
+    const companies = data || [];
+    // En una cuenta de empresa, nunca se ofrece seleccionar negocios ajenos.
+    const allowed = fromLegacy ? companies : companies.filter(e =>
+        memberships.some(m => m.empresa_id === e.id)
+    );
+    if (!allowed.length) throw new Error('Esta cuenta no tiene empresas autorizadas o visibles.');
+    multiPilotOpen = true;
+    multiPilotFromLegacy = fromLegacy;
+    multiPilotCompanies = allowed;
+    multiPilotMemberships = memberships;
+    multiPilotCompanyId = allowed[0].id;
+    multiCurrentUserId = user.id;
+    multiPilotProducts = [];
+    multiPilotEditId = null;
+    $('login').hidden = true;
+    $('authLoading').hidden = true;
+    $('app').hidden = true;
+    $('multiEmpresaMode').hidden = false;
+    $('multiWorkerRequestPanel').hidden = true;
+    $('multiBackButton').hidden = !fromLegacy;
+    $('multiUsuario').textContent = (user.email || 'Cuenta') +
+        (fromLegacy ? ' · Administración general (vista piloto)' : ' · Empresa autorizada');
+    const select = $('multiEmpresaSelect');
+    select.replaceChildren();
+    allowed.forEach(e => {
+        const option = document.createElement('option');
+        option.value = e.id;
+        option.textContent = e.nombre;
+        select.append(option);
+    });
+    select.value = multiPilotCompanyId;
+    select.onchange = () => {
+        if (multiSaleBusy) { select.value = multiPilotCompanyId; return; }
+        multiPilotCompanyId = select.value;
+        multiPilotEditId = null;
+        $('multiBuscar').value = '';
+        multiResetSaleState();
+        multiRestorePendingSale();
+        multiRenderModulePermissions();
+        multiGoToSection('multiTopAnchor');
+        multiUpdateBusinessHeader();
+        resetMultiEmpresaProducto();
+        loadMultiEmpresaProductos();
+        multiLoadWorkerRequests();
+        multiLoadSalesHistory();
+    };
+    multiResetSaleState();
+    multiRestorePendingSale();
+    multiRenderModulePermissions();
+    multiGoToSection('multiTopAnchor');
+    multiUpdateBusinessHeader();
+    resetMultiEmpresaProducto();
+    await loadMultiEmpresaProductos();
+    multiLoadWorkerRequests();
+    multiLoadSalesHistory();
+}
+
+function closeMultiEmpresaPilot() {
+    if (!multiPilotFromLegacy) return;
+    resetMultiPilotState();
+    $('app').hidden = false;
+    showPage('home');
+}
+
+function resetMultiEmpresaProducto() {
+    multiPilotEditId = null;
+    $('multiProductoForm').reset();
+    $('multiCodigo').readOnly = false;
+    $('multiProductoFormTitle').textContent = 'Registrar producto en esta empresa';
+    $('multiEmpresaEditor').hidden = !multiCanEdit();
+}
+
+async function loadMultiEmpresaProductos() {
+    if (!multiPilotOpen || !multiPilotCompanyId) return;
+    const requestNumber = ++multiPilotRequestNumber;
+    const companyId = multiPilotCompanyId;
+    const status = $('multiEmpresaEstado');
+    multiPilotLoading = true;
+    status.textContent = 'Consultando inventario de la empresa…';
+    try {
+        const { data, error } = await supabaseClient.from('productos')
+            .select('id, empresa_id, nombre, codigo, categoria, precio, stock, activo')
+            .eq('empresa_id', companyId).order('nombre');
+        if (error) throw error;
+        if (requestNumber !== multiPilotRequestNumber || companyId !== multiPilotCompanyId || !multiPilotOpen) return;
+        multiPilotProducts = data || [];
+        multiUpdateProductKpis();
+        const active = multiPilotProducts.filter(p => p.activo !== false).length;
+        const selected = multiPilotCompanies.find(e => e.id === companyId);
+        $('multiEmpresaDescripcion').textContent = (selected?.nombre || 'Empresa') +
+            ' · ' + (multiCanEdit() ? 'Administrador: inventario editable' : 'Consulta de inventario') +
+            (multiPilotFromLegacy ? ' · La lectura puede requerir una política RLS para operador general.' : '');
+        status.textContent = active + ' producto(s) activo(s). Panel V6.7 · datos consultados desde Supabase.';
+        $('multiEmpresaEditor').hidden = !multiCanEdit();
+        renderMultiEmpresaProductos();
+        multiRenderCart();
+    } catch (e) {
+        if (requestNumber !== multiPilotRequestNumber || !multiPilotOpen) return;
+        status.textContent = 'No se pudo leer el inventario: ' + e.message +
+            '. Comprueba los permisos RLS de public.productos.';
+        multiPilotProducts = [];
+        multiUpdateProductKpis();
+        renderMultiEmpresaProductos();
+    } finally { if (requestNumber === multiPilotRequestNumber) multiPilotLoading = false; }
+}
+
+function renderMultiEmpresaProductos() {
+    const tbody = $('multiEmpresaProductos');
+    tbody.replaceChildren();
+    const q = $('multiBuscar').value.trim().toLowerCase();
+    const found = multiPilotProducts.filter(p => p.activo !== false &&
+        (String(p.nombre || '').toLowerCase().includes(q) ||
+         String(p.codigo || '').toLowerCase().includes(q)));
+    if (!found.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.textContent = 'Sin productos visibles para este filtro y esta empresa.';
+        tr.append(td); tbody.append(tr); multiRenderSaleProducts(); return;
+    }
+    found.forEach(p => {
+        const tr = document.createElement('tr');
+        [p.nombre, p.codigo, p.categoria || '—', money(p.precio), Number(p.stock)]
+            .forEach(v => tr.append(el('td', String(v))));
+        const td = document.createElement('td');
+        if (multiCanEdit()) {
+            const edit = document.createElement('button');
+            edit.type = 'button'; edit.className = 'multi-edit'; edit.textContent = 'Editar';
+            edit.onclick = () => {
+                multiPilotEditId = p.id;
+                $('multiNombre').value = p.nombre || '';
+                $('multiCodigo').value = p.codigo || '';
+                $('multiCodigo').readOnly = true;
+                $('multiCategoria').value = p.categoria || '';
+                $('multiPrecio').value = p.precio;
+                $('multiStock').value = p.stock;
+                $('multiProductoFormTitle').textContent = 'Editar producto de esta empresa';
+                $('multiEmpresaEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            td.append(edit);
+        }
+        if (multiCanSell()) {
+            const add = document.createElement('button');
+            add.type = 'button'; add.className = 'multi-edit green';
+            add.style.marginLeft = '5px';
+            add.textContent = 'Agregar a venta';
+            add.disabled = Number(p.stock) < 1;
+            add.onclick = () => { multiAddToSale(p.id); multiGoToSection('multiSalesPanel'); };
+            td.append(add);
+        }
+        if (!multiCanSell() && !multiCanEdit()) td.textContent = 'Solo lectura';
+        tr.append(td); tbody.append(tr);
+    });
+    multiRenderSaleProducts();
+}
+
+function multiRenderSaleProducts() {
+    const root = $('multiSaleProducts');
+    if (!root) return;
+    root.replaceChildren();
+    const q = $('multiSaleBuscar').value.trim().toLocaleLowerCase('es-PE');
+    const active = multiPilotProducts.filter(p => p.activo !== false &&
+        (String(p.nombre || '').toLocaleLowerCase('es-PE').includes(q) ||
+         String(p.codigo || '').toLocaleLowerCase('es-PE').includes(q)));
+    $('multiSaleProductCount').textContent = active.length + ' producto(s)';
+    if (!active.length) {
+        const empty = el('p', 'No hay productos para esta búsqueda.');
+        empty.className = 'muted'; root.append(empty); return;
+    }
+    active.forEach(p => {
+        const card = el('button');
+        card.type = 'button'; card.className = 'multi-pos-product';
+        const name = el('strong',p.nombre || 'Sin nombre');
+        const code = el('small', 'Código: ' + (p.codigo || '—'));
+        const price = el('span', money(p.precio)); price.className = 'multi-pos-price';
+        const stock = el('small','Stock: ' + Number(p.stock));
+        stock.className = Number(p.stock) <= 5 ? 'low' : 'muted';
+        const hint = el('span', Number(p.stock) >= 1 ? '+ Agregar a venta' : 'Sin stock');
+        hint.className = 'multi-pos-add-hint';
+        card.append(name,code,price,stock,hint);
+        card.disabled = !multiCanSell() || Number(p.stock) < 1 || multiSaleBusy || !!multiSalePending;
+        card.onclick = () => multiAddToSale(p.id);
+        root.append(card);
+    });
+}
+
+$('multiProductoForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!multiPilotOpen || !multiCanEdit() || multiPilotLoading) return;
+    const name = $('multiNombre').value.trim();
+    const code = $('multiCodigo').value.trim();
+    const category = $('multiCategoria').value.trim();
+    const price = Number($('multiPrecio').value);
+    const stock = Number($('multiStock').value);
+    if (!name || !code || !Number.isFinite(price) || price < 0 ||
+        !Number.isSafeInteger(stock) || stock < 0) {
+        $('multiEmpresaEstado').textContent = 'Completá nombre, código, precio y stock válidos.'; return;
+    }
+    const btn = $('multiGuardar');
+    btn.disabled = true;
+    const companyId = multiPilotCompanyId;
+    try {
+        let result;
+        if (multiPilotEditId) {
+            result = await supabaseClient.from('productos').update({
+                nombre:name, categoria: category || null, precio:price, stock:stock
+            }).eq('empresa_id',companyId).eq('id',multiPilotEditId).select('id');
+        } else {
+            const { data: old, error: findError } = await supabaseClient
+                .from('productos').select('id').eq('empresa_id',companyId)
+                .eq('codigo',code).limit(1);
+            if (findError) throw findError;
+            if (old?.length) throw new Error('El código ya existe en esta empresa. Usá Editar.');
+            result = await supabaseClient.from('productos').insert({
+                empresa_id:companyId,nombre:name,codigo:code,categoria:category || null,
+                precio:price,stock:stock,activo:true
+            }).select('id');
+        }
+        if (result.error) throw result.error;
+        if (!result.data?.length) throw new Error('Supabase no confirmó el guardado. Revisá los permisos RLS.');
+        resetMultiEmpresaProducto();
+        $('multiEmpresaEstado').textContent = 'Producto guardado para esta empresa.';
+        await loadMultiEmpresaProductos();
+    } catch (e) {
+        $('multiEmpresaEstado').textContent = 'No se pudo guardar: ' + e.message;
+    } finally { btn.disabled = false; }
+});
+
+
+// ======================================
+// V6.4: VENTAS Y APROBACIONES MULTIEMPRESA
+// Requiere configuracion_V6_4_SUPABASE.sql. No toca los módulos de ventas antiguos.
+// ======================================
+
+// ======================================
+// V6.5 - PANEL VISUAL DE CADA NEGOCIO
+// No modifica privilegios ni inventarios.
+// ======================================
+function multiGoToSection(id) {
+    if (!multiPilotOpen) return;
+    const mapping = {
+        multiTopAnchor: 'home', multiInventoryPanel: 'inventory',
+        multiSalesPanel: 'sale', multiHistoryPanel: 'history', multiWorkersPanel: 'workers'
+    };
+    const view = mapping[id];
+    if (!view) return;
+    if ((view === 'sale' || view === 'history') && !multiCanSell()) return;
+    if (view === 'workers' && !multiCanEdit()) return;
+    $('multiTopAnchor').dataset.view = view;
+    const nav = $('multiEmpresaMode').querySelectorAll('.multi-business-nav button');
+    nav.forEach(button => {
+        const active = button.getAttribute('onclick')?.includes("'" + id + "'") || false;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
+    window.scrollTo({top:0,behavior:'auto'});
+    if (view === 'history') multiLoadSalesHistory();
+    if (view === 'workers') multiLoadWorkerRequests();
+    if (view === 'sale') renderMultiEmpresaProductos();
+}
+function multiUpdateBusinessClock() {
+    const node = $('multiBusinessClock');
+    if (!node) return;
+    node.textContent = new Intl.DateTimeFormat('es-PE', {
+        timeZone: 'America/Lima', weekday: 'short', day: '2-digit', month: 'short',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+    }).format(new Date());
+}
+setInterval(() => { if (!$('multiEmpresaMode').hidden) multiUpdateBusinessClock(); }, 1000);
+function multiUpdateBusinessHeader() {
+    const company = multiPilotCompanies.find(e => e.id === multiPilotCompanyId);
+    const name = company?.nombre || 'Mi empresa';
+    const role = multiPilotFromLegacy ? 'Superadministrador · Consulta'
+        : multiCanEdit() ? 'Dueño / administrador'
+        : multiCanSell() ? 'Trabajador autorizado' : 'Solo lectura';
+    $('multiBusinessTitle').textContent = name;
+    $('multiBusinessAvatar').textContent = (name.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2) || 'NE').toUpperCase();
+    $('multiBusinessSubtitle').textContent = multiPilotFromLegacy
+        ? 'Vista de supervisión. Los negocios gestionan sus propias operaciones.'
+        : multiCanEdit() ? 'Administra inventario, ventas y solicitudes de tu equipo.'
+        : 'Consulta tus productos y registra ventas autorizadas.';
+    $('multiBusinessRole').textContent = role;
+    $('multiNavSale').hidden = !multiCanSell();
+    $('multiNavWorkers').hidden = !multiCanEdit();
+    $('multiNavHistory').hidden = !multiCanSell();
+    $('multiKpiSalesCard').hidden = !multiCanSell();
+    $('multiKpiWorkersCard').hidden = !multiCanEdit();
+    $('multiKpiSales').textContent = '—';
+    $('multiKpiWorkers').textContent = '—';
+    $('multiKpiProducts').textContent = '—';
+    $('multiKpiLowStock').textContent = '—';
+    multiUpdateBusinessClock();
+}
+function multiUpdateProductKpis() {
+    const active = multiPilotProducts.filter(p => p.activo !== false);
+    $('multiKpiProducts').textContent = String(active.length);
+    $('multiKpiLowStock').textContent = String(active.filter(p => Number(p.stock) <= 5).length);
+}
+
+function multiRenderModulePermissions() {
+    const canSell = multiCanSell();
+    $('multiSalesPanel').hidden = !canSell;
+    $('multiHistoryPanel').hidden = !canSell;
+    $('multiQuickSale').hidden = !canSell;
+    $('multiQuickHistory').hidden = !canSell;
+    $('multiWorkersPanel').hidden = !multiCanEdit();
+    multiRenderCart();
+}
+function multiAddToSale(productId) {
+    if (!multiCanSell() || multiSaleBusy) return;
+    if (multiSalePending) {
+        $('multiSalesStatus').textContent = 'Existe una venta por verificar. Reintentá su registro antes de agregar otros artículos.';
+        return;
+    }
+    const p = multiPilotProducts.find(x => x.id === productId && x.activo !== false);
+    if (!p) return;
+    let item = multiSaleCart.find(i => i.id === productId);
+    const nextQuantity = (item?.quantity || 0) + 1;
+    if (nextQuantity > Number(p.stock)) { $('multiSalesStatus').textContent = 'Stock insuficiente.'; return; }
+    if (item) item.quantity = nextQuantity;
+    else multiSaleCart.push({ id: productId, quantity: 1 });
+    $('multiSalesStatus').textContent = '';
+    multiRenderCart();
+}
+function multiRenderCart() {
+    const root = $('multiCartLines');
+    if (!root) return;
+    root.replaceChildren();
+    let total = 0;
+    for (const item of multiSaleCart) {
+        const p = multiPilotProducts.find(x => x.id === item.id);
+        if (!p) continue;
+        const subtotal = Number(p.precio) * item.quantity; total += subtotal;
+        const line = el('div'); line.className = 'multi-cart-line';
+        const text = el('span', p.nombre + ' · ' + item.quantity + ' × ' + money(p.precio) + ' = ' + money(subtotal));
+        line.append(text);
+        const remove = btn('Quitar', () => {
+            if (multiSaleBusy || multiSalePending) return;
+            item.quantity -= 1;
+            if (!item.quantity) multiSaleCart = multiSaleCart.filter(i => i !== item);
+            multiRenderCart();
+        }, 'multi-edit red');
+        remove.disabled = !!multiSalePending || multiSaleBusy;
+        line.append(remove); root.append(line);
+    }
+    if (!multiSaleCart.length) root.append(el('p','Selecciona productos de los cuadritos para comenzar la venta.'));
+    $('multiCartTotal').textContent = money(total);
+    $('multiCartUnits').textContent = multiSaleCart.reduce((sum,i)=>sum+i.quantity,0) + ' unidad(es)';
+    $('multiCheckoutTotal').textContent = money(total);
+    $('multiCheckoutUnits').textContent = multiSaleCart.reduce((sum,i)=>sum+i.quantity,0) + ' unidad(es) en la venta · precios sujetos a validación en el servidor';
+    $('multiClearCart').disabled = !!multiSalePending || multiSaleBusy;
+    $('multiConfirmSale').disabled = !multiCanSell() || !multiSaleCart.length || multiSaleBusy;
+    $('multiOpenCheckout').disabled = !multiCanSell() || !multiSaleCart.length || multiSaleBusy;
+    $('multiOpenCheckout').textContent = multiSalePending ? '↻ Verificar venta pendiente' : '💳 Finalizar venta';
+    $('multiConfirmSale').textContent = multiSalePending ? 'Reintentar registro seguro' : 'Confirmar y registrar venta';
+    multiRenderSaleProducts();
+    if (multiSalePending) {
+        $('multiSalesStatus').textContent = multiSaleLastError || 'Venta pendiente de verificar. Reintenta con el mismo identificador; no prepares otra venta.';
+    }
+    $('multiSalesStatus').dataset.error = String(!!multiSaleLastError);
+    $('multiCheckoutStatus').textContent = multiSaleLastError || (multiSalePending ? 'Esta venta está pendiente de verificar. Reintentar no genera una solicitud distinta.' : '');
+}
+$('multiClearCart').addEventListener('click', () => {
+    if (multiSalePending || multiSaleBusy) return;
+    multiSaleCart = []; multiRenderCart();
+});
+function multiCloseCheckout() {
+    if (multiSaleBusy) return;
+    const dialog = $('multiCheckoutDialog');
+    if (dialog.open) dialog.close();
+}
+$('multiOpenCheckout').addEventListener('click', () => {
+    if (!multiCanSell() || !multiSaleCart.length || multiSaleBusy) return;
+    $('multiCheckoutFields').hidden = false;
+    $('multiCheckoutSuccess').hidden = true;
+    if (multiSalePending) {
+        $('multiPayment').value = multiSalePending.payment || 'Efectivo';
+        $('multiCustomerDni').value = multiSalePending.dni || '';
+        $('multiCustomerName').value = multiSalePending.name || '';
+    }
+    ['multiPayment','multiCustomerDni','multiCustomerName','multiPaymentConfirmed'].forEach(id => {
+        $(id).disabled = !!multiSalePending;
+    });
+    multiRenderCart();
+    const dialog = $('multiCheckoutDialog');
+    if (!dialog.open) dialog.showModal();
+});
+$('multiCheckoutClose').addEventListener('click',multiCloseCheckout);
+$('multiCheckoutCancel').addEventListener('click',multiCloseCheckout);
+$('multiCheckoutDone').addEventListener('click',multiCloseCheckout);
+$('multiCheckoutDialog').addEventListener('cancel',ev => {
+    if (multiSaleBusy) ev.preventDefault();
+});
+$('multiConfirmSale').addEventListener('click', async () => {
+    if (!multiCanSell() || multiSaleBusy || !multiSaleCart.length) return;
+    if (!multiSalePending && !$('multiPaymentConfirmed').checked) {
+        $('multiSalesStatus').textContent = 'Primero confirma que recibiste el pago.';
+        $('multiCheckoutStatus').textContent = $('multiSalesStatus').textContent; return;
+    }
+    const dni = $('multiCustomerDni').value.trim();
+    if (!multiSalePending && dni && !/^\d{8}$/.test(dni)) {
+        $('multiSalesStatus').textContent = 'El DNI debe tener exactamente ocho dígitos o estar vacío.';
+        $('multiCheckoutStatus').textContent = $('multiSalesStatus').textContent; return;
+    }
+    if (!multiSalePending) {
+        const items = multiSaleCart.map(i => ({id:i.id,quantity:i.quantity}));
+        const current = {id: generarUUIDVenta(), empresa_id:multiPilotCompanyId,
+            items, payment:$('multiPayment').value,dni,
+            name:$('multiCustomerName').value.trim()};
+        multiPersistPendingSale(current);
+    }
+    const current = multiSalePending;
+    if (!current || current.empresa_id !== multiPilotCompanyId) return;
+    multiSaleBusy = true;
+    $('multiConfirmSale').disabled = true;
+    multiSaleLastError = '';
+    $('multiSalesStatus').dataset.error = 'false';
+    $('multiSalesStatus').textContent = 'Guardando venta y descontando stock en Supabase…';
+    $('multiCheckoutStatus').textContent = $('multiSalesStatus').textContent;
+    try {
+        const {data,error} = await supabaseClient.rpc('multi_registrar_venta_segura',{
+            p_empresa_id:current.empresa_id,p_solicitud:current.id,p_detalles:current.items,
+            p_metodo_pago:current.payment,p_cliente_dni:current.dni||null,
+            p_cliente_nombre:current.name||null
+        });
+        if (error) throw error;
+        if (!data || !data.id || !Array.isArray(data.detalles)) throw new Error('Supabase no devolvió una venta confirmada');
+        const company = multiPilotCompanies.find(e=>e.id === current.empresa_id);
+        multiLastSale = {...data, payment:current.payment, company_name:company?.nombre || 'Empresa', dni:current.dni, name:current.name};
+        multiPersistPendingSale(null);
+        multiSaleLastError = '';
+        multiSaleCart = [];
+        $('multiPaymentConfirmed').checked = false;
+        $('multiPrintLastSale').hidden = false;
+        $('multiSalesStatus').textContent = '✓ Venta confirmada por Supabase: ' + money(data.total) + (data.reintento ? ' (reintento seguro)' : '') + '. Puedes imprimir el ticket interno.';
+        $('multiCheckoutFields').hidden = true;
+        $('multiCheckoutSuccess').hidden = false;
+        $('multiCheckoutSuccessTotal').textContent = money(data.total);
+        await loadMultiEmpresaProductos();
+        await multiLoadSalesHistory();
+    } catch (e) {
+        multiSaleLastError = 'No se confirmó la venta: ' + (e.message || 'Error no identificado') +
+          '. No realices otro cobro. Conserva este intento para verificar o reintentar con el mismo identificador.';
+        $('multiSalesStatus').textContent = multiSaleLastError;
+        $('multiCheckoutStatus').textContent = multiSaleLastError;
+    } finally {
+        multiSaleBusy = false; multiRenderCart();
+    }
+});
+function multiEscapePrint(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+$('multiPrintLastSale').addEventListener('click', () => {
+    if (!multiLastSale || !multiCanSell()) return;
+    const sale = multiLastSale;
+    const lines = sale.detalles.map(d=>'<tr><td>'+multiEscapePrint(d.name)+'</td><td>'+multiEscapePrint(d.quantity)+'</td><td>'+multiEscapePrint(money(d.subtotal))+'</td></tr>').join('');
+    const w = window.open('', '_blank', 'width=430,height=650');
+    if (!w) { $('multiSalesStatus').textContent='Permite ventanas emergentes para imprimir el ticket interno.'; return; }
+    w.document.write('<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>Ticket interno</title><style>body{font:13px Arial;max-width:290px;margin:auto;padding:20px;color:#111;text-align:center}table{width:100%;border-collapse:collapse;text-align:left}td{padding:5px 0;border-bottom:1px dashed #aaa}h2{margin:6px}small{display:block;line-height:1.5}</style></head><body>'+
+       '<h2>'+multiEscapePrint(sale.company_name)+'</h2><small>TICKET INTERNO · NO ES FACTURA ELECTRÓNICA</small><small>Fecha: '+multiEscapePrint(new Date(sale.fecha).toLocaleString('es-PE',{timeZone:'America/Lima'}))+'</small><small>Venta: '+multiEscapePrint(sale.id)+'</small><table>'+lines+'</table><h3>TOTAL '+multiEscapePrint(money(sale.total))+'</h3><small>Método: '+multiEscapePrint(sale.payment)+'</small><p>Gracias por su compra</p></body></html>');
+    w.document.close(); w.focus(); w.print();
+});
+
+async function multiLoadSalesHistory() {
+    if (!multiCanSell() || !multiPilotOpen) return;
+    const company = multiPilotCompanyId;
+    $('multiHistoryStatus').textContent = 'Consultando las últimas ventas…';
+    $('multiHistoryRows').replaceChildren();
+    try {
+        const {data,error} = await supabaseClient.from('ventas')
+            .select('id, empresa_id, fecha, metodo_pago, total')
+            .eq('empresa_id', company).order('fecha',{ascending:false}).limit(20);
+        if (error) throw error;
+        if (company !== multiPilotCompanyId) return;
+        $('multiHistoryStatus').textContent = (data||[]).length + ' venta(s) visible(s) entre las últimas 20.';
+        $('multiKpiSales').textContent = String((data||[]).length);
+        for(const s of data||[]) {
+            const tr=el('tr');
+            [new Date(s.fecha).toLocaleString('es-PE',{timeZone:'America/Lima'}),String(s.id).slice(0,8),s.metodo_pago,money(s.total)]
+                .forEach(v=>tr.append(el('td', String(v))));
+            $('multiHistoryRows').append(tr);
+        }
+    } catch(e) { $('multiHistoryStatus').textContent = 'No se pudieron cargar ventas: ' + e.message; }
+}
+$('multiRefreshHistory').addEventListener('click',multiLoadSalesHistory);
+
+async function multiLoadWorkerRequests() {
+    if (!multiCanEdit() || !multiPilotOpen) return;
+    const company = multiPilotCompanyId;
+    const root = $('multiWorkersList'); root.replaceChildren();
+    $('multiWorkersStatus').textContent = 'Consultando solicitudes…';
+    try {
+        const {data,error} = await supabaseClient.from('solicitudes_trabajadores')
+            .select('id,empresa_id,correo,estado,creado_en')
+            .eq('empresa_id',company).order('creado_en',{ascending:false});
+        if (error) throw error;
+        if (company !== multiPilotCompanyId) return;
+        const pendientes = (data||[]).filter(x=>x.estado==='pendiente').length;
+        $('multiWorkersStatus').textContent = (data||[]).length+' solicitud(es) · '+pendientes+' pendiente(s).';
+        $('multiKpiWorkers').textContent = String(pendientes); const b=$('multiNavWorkersBadge'); if(b){b.textContent=String(pendientes);b.hidden=pendientes===0;}
+        for(const x of (data||[])) {
+            const line=el('div'); line.className='multi-cart-line';
+            const display=el('span', x.correo+' · '+x.estado);line.append(display);
+            const controls=el('span');
+            if(x.estado!=='aprobado') controls.append(btn('Aprobar',()=>multiResolveWorker(x,'aprobado'),'multi-edit green'));
+            if(x.estado==='pendiente') controls.append(btn('Rechazar',()=>multiResolveWorker(x,'rechazado'),'multi-edit red'));
+            if(x.estado==='aprobado') controls.append(btn('Desactivar',()=>multiResolveWorker(x,'desactivado'),'multi-edit red'));
+            line.append(controls); root.append(line);
+        }
+        if(!(data||[]).length) root.append(el('p','No hay solicitudes en esta empresa.'));
+    } catch(e) { $('multiWorkersStatus').textContent = 'No se pudieron consultar solicitudes: '+e.message+' (revisa la instalación SQL V6.4).'; }
+}
+let multiDecisionBusy = false;
+async function multiResolveWorker(request, action) {
+    if(!multiCanEdit() || multiDecisionBusy || request.empresa_id !== multiPilotCompanyId) return;
+    if(!confirm('¿'+action+' a '+request.correo+' en esta empresa?')) return;
+    multiDecisionBusy = true;
+    $('multiWorkersStatus').textContent = 'Aplicando decisión…';
+    try {
+        const {error} = await supabaseClient.rpc('multi_resolver_trabajador',{
+            p_solicitud_id:request.id,p_accion:action
+        });
+        if(error) throw error;
+        await multiLoadWorkerRequests();
+    } catch(e) { $('multiWorkersStatus').textContent='No se aplicó el permiso: '+e.message; }
+    finally { multiDecisionBusy=false; }
+}
+$('multiRefreshWorkers').addEventListener('click',multiLoadWorkerRequests);
+
+async function enterMultiWorkerRequest(user) {
+    if(!user?.id) throw new Error('Inicia sesión para solicitar acceso');
+    resetMultiPilotState();
+    $('login').hidden=true; $('authLoading').hidden=true; $('app').hidden=true;
+    $('multiWorkerRequestPanel').hidden=false;
+    $('multiRequestIdentity').textContent='Cuenta: '+(user.email||'usuario');
+    $('multiRequestStatus').textContent='Cargando empresas…';
+    const {data,error}=await supabaseClient.rpc('multi_empresas_para_solicitud');
+    if(error) {
+        $('multiRequestStatus').textContent='Para solicitar acceso, primero hay que ejecutar el SQL V6.4 en Supabase. '+error.message;
+        return;
+    }
+    const select=$('multiRequestCompany'); select.replaceChildren();
+    (data||[]).forEach(e=>{const opt=el('option',e.nombre);opt.value=e.id;select.append(opt);});
+    if(!(data||[]).length) $('multiRequestStatus').textContent='Aún no hay empresas disponibles.';
+    else $('multiRequestStatus').textContent='Selecciona tu empresa y envía la solicitud.';
+    await multiRefreshMyRequests();
+}
+async function multiRefreshMyRequests() {
+    if($('multiWorkerRequestPanel').hidden) return;
+    const {data,error}=await supabaseClient.auth.getUser();
+    if(error||!data?.user) {showLoginScreen('Tu sesión caducó');return;}
+    try {
+        const memberships=await getMultiPilotMemberships(data.user.id);
+        if(memberships.length) {await enterMultiEmpresaPilot(data.user,memberships,false);return;}
+        const {data:requests,error:err}=await supabaseClient.from('solicitudes_trabajadores')
+            .select('empresa_id,estado,creado_en').order('creado_en',{ascending:false});
+        if(err) throw err;
+        const names=new Map([...$('multiRequestCompany').options].map(o=>[o.value,o.textContent]));
+        $('multiRequestHistory').replaceChildren();
+        for(const x of requests||[]) $('multiRequestHistory').append(el('p',(names.get(x.empresa_id)||'Empresa')+' · '+x.estado));
+        if((requests||[]).some(x=>x.estado==='pendiente')) $('multiRequestStatus').textContent='Solicitud pendiente: espera que el dueño la apruebe.';
+    } catch(e) { $('multiRequestStatus').textContent='No se pudo revisar la solicitud: '+e.message; }
+}
+$('multiRequestSend').addEventListener('click',async()=>{
+    if(multiWorkerRequestBusy) return;
+    const companyId=$('multiRequestCompany').value;
+    if(!companyId) return;
+    multiWorkerRequestBusy=true; $('multiRequestSend').disabled=true;
+    $('multiRequestStatus').textContent='Enviando solicitud…';
+    try {
+        const {data,error}=await supabaseClient.rpc('multi_solicitar_acceso',{p_empresa_id:companyId});
+        if(error) throw error;
+        $('multiRequestStatus').textContent=data?.mensaje||'Solicitud registrada. El dueño decidirá.';
+        await multiRefreshMyRequests();
+    }catch(e){$('multiRequestStatus').textContent='No se pudo enviar: '+e.message;}
+    finally{multiWorkerRequestBusy=false;$('multiRequestSend').disabled=false;}
+});
+$('multiRequestRefresh').addEventListener('click',multiRefreshMyRequests);
+$('multiSignUpForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=$('multiSignUpEmail').value.trim(),password=$('multiSignUpPassword').value;
+    const button=$('multiSignUpButton'); button.disabled=true;
+    $('multiSignUpStatus').textContent='Creando cuenta…';
+    try{
+        const {data,error}=await supabaseClient.auth.signUp({email,password});
+        if(error) throw error;
+        $('multiSignUpStatus').textContent=data?.session ?
+          'Cuenta creada. Seleccioná tu empresa para solicitar acceso.' :
+          'Revisá tu correo y confirmá tu cuenta antes de iniciar sesión.';
+        if(data?.session?.user) await enterMultiWorkerRequest(data.session.user);
+    }catch(e){$('multiSignUpStatus').textContent='No se pudo crear la cuenta: '+e.message;}
+    finally{button.disabled=false;}
+});
+
 // Los permisos se consultan en public.ic_profiles y NO se deducen del correo.
 let currentRole = null;
 let currentEmail = null;
@@ -1301,6 +2787,8 @@ function showLoginScreen(message = '') {
     $('forgotPasswordForm').hidden = true;
     $('loginCredentials').hidden = !selectedLoginRole;
     $('loginError').textContent = message;
+    resetMultiPilotState();
+    $('multiWorkerRequestPanel').hidden = true;
 }
 
 async function getApprovedProfile(user) {
@@ -1347,6 +2835,7 @@ function applyRoleAccess(user, profile) {
     $('workersQuick').hidden = !admin;
     $('ownerSettingsNav').hidden = !admin;
     $('ownerSettingsQuick').hidden = !admin;
+    $('multiPilotNav').hidden = !admin;
     $('currentRole').textContent = 'IMPORTACIONES CÁRDENAS · ' +
         (admin ? 'ADMINISTRADOR' : 'TRABAJADOR');
 }
@@ -1440,12 +2929,32 @@ $('loginForm').onsubmit = async e => {
         });
         if (error) throw error;
 
-        const profile = await getApprovedProfile(data.user);
-        if (profile.role !== selectedLoginRole) {
-            throw new Error('Esta cuenta no corresponde al tipo de acceso seleccionado.');
+        // Priorizar siempre la membresía de empresa: evita que un cliente
+        // con un perfil ic_profiles heredado entre por error a la tienda antigua.
+        const memberships = await getMultiPilotMemberships(data.user.id);
+        if (memberships.length) {
+            const ok = memberships.some(m => selectedLoginRole === 'admin'
+                ? m.rol === 'administrador' : m.rol === 'trabajador');
+            if (!ok) throw new Error('Elegí el acceso que corresponde a tu rol de empresa.');
+            await enterMultiEmpresaPilot(data.user, memberships, false);
+        } else {
+            // Trabajador nuevo sin perfil legado aprobado: solicita permiso a su dueño.
+            let legacyProfile = null;
+            try { legacyProfile = await getApprovedProfile(data.user); } catch (_) {}
+            const hasCompanyEnrollment = selectedLoginRole === 'worker' &&
+                await multiHasWorkerEnrollment(data.user.id);
+            if (hasCompanyEnrollment) {
+                await enterMultiWorkerRequest(data.user);
+            } else if (legacyProfile?.status === 'approved') {
+                if (legacyProfile.role !== selectedLoginRole)
+                    throw new Error('Esta cuenta no corresponde al tipo de acceso seleccionado.');
+                await enterAppWithUser(data.user, 'home', legacyProfile);
+            } else if(selectedLoginRole === 'worker') {
+                await enterMultiWorkerRequest(data.user);
+            } else {
+                throw new Error('Esta cuenta no tiene un acceso de administrador aprobado.');
+            }
         }
-
-        await enterAppWithUser(data.user, 'home', profile);
     } catch (error) {
         try { await supabaseClient.auth.signOut(); } catch (_) {}
         showLoginScreen(error.message || 'No se pudo verificar el acceso.');
@@ -1500,7 +3009,17 @@ async function restoreAuthSession() {
         if (error) throw error;
         if (data?.session?.user) {
             const savedPage = sessionStorage.getItem('ic_current_page') || 'home';
-            await enterAppWithUser(data.session.user, savedPage);
+            const memberships = await getMultiPilotMemberships(data.session.user.id);
+            if (memberships.length) {
+                await enterMultiEmpresaPilot(data.session.user, memberships, false);
+            } else {
+                let profile = null;
+                try { profile = await getApprovedProfile(data.session.user); } catch (_) {}
+                if (profile?.role === 'worker' && await multiHasWorkerEnrollment(data.session.user.id))
+                    await enterMultiWorkerRequest(data.session.user);
+                else if (profile) await enterAppWithUser(data.session.user, savedPage, profile);
+                else await enterMultiWorkerRequest(data.session.user);
+            }
         } else {
             showLoginScreen();
         }
@@ -1520,6 +3039,7 @@ async function logout() {
         }
     }
     sessionStorage.removeItem('ic_current_page');
+    $('multiWorkerRequestPanel').hidden=true;
     $('loginForm').reset();
     showLoginScreen();
 }
@@ -1634,7 +3154,9 @@ function showPage(id) {
     if (id === 'inventoryPage') $('inventoryBarcode').focus();
 }
 
-document.querySelectorAll('nav button').forEach(
+// Solo las páginas clásicas usan showPage. El botón de empresas
+// conserva su propio onclick="openMultiEmpresaPilot()".
+document.querySelectorAll('nav button[data-page]').forEach(
     b => b.onclick = () => showPage(b.dataset.page)
 );
 
@@ -3305,12 +4827,23 @@ restoreAuthSession();
 
 // Revalidar al regresar a la pestaña, por si el administrador revocó el acceso.
 document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible' || !currentRole || !supabaseClient) return;
+    if (document.visibilityState !== 'visible' || (!currentRole && !multiPilotOpen && $('multiWorkerRequestPanel').hidden) || !supabaseClient) return;
     try {
         const { data, error } = await supabaseClient.auth.getUser();
         if (error || !data?.user) throw new Error('Sesión caducada. Ingresa nuevamente.');
-        const profile = await getApprovedProfile(data.user);
-        if (profile.role !== currentRole) throw new Error('Tus permisos cambiaron. Ingresa nuevamente.');
+        if (!$('multiWorkerRequestPanel').hidden) { await multiRefreshMyRequests(); return; }
+        if (multiPilotOpen) {
+            const memberships = await getMultiPilotMemberships(data.user.id);
+            if (!multiPilotFromLegacy && !memberships.some(m =>
+                m.empresa_id === multiPilotCompanyId)) {
+                throw new Error('Tu permiso de empresa fue revocado.');
+            }
+            multiPilotMemberships = memberships;
+            if (!multiPilotFromLegacy) await loadMultiEmpresaProductos();
+        } else {
+            const profile = await getApprovedProfile(data.user);
+            if (profile.role !== currentRole) throw new Error('Tus permisos cambiaron. Ingresa nuevamente.');
+        }
     } catch (error) {
         showLoginScreen(error.message || 'Tu acceso ya no está autorizado.');
         try { await supabaseClient.auth.signOut(); } catch (_) {}
