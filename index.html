@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMPORTACIONES CÁRDENAS — V6.7 · Ventas e inventario multiempresa</title>
+<title> SISTEMA AUTOMATIZADO DE GESTIÓN DE VENTAS Y STOCK — V6.7.5 · Invitaciones y negocios</title>
 
 <!-- ====================================== -->
 <!-- 01. CONFIGURACION SUPABASE              -->
@@ -697,6 +697,23 @@ td button {
 }
 #loginCredentials { margin-top:14px; }
 #loginCredentials h2 { text-align:center; }
+/* V6.7.5: acceso por invitación y registro de negocios */
+.ic-register-links {display:flex; flex-direction:column; align-items:center; gap:7px; margin:4px 0 13px;}
+.login-box .ic-register-links button {
+  width:100%; margin:0; padding:10px 12px; background:transparent; color:#7dd3fc;
+  border:1px solid rgba(56,189,248,.24); border-radius:10px; box-shadow:none;
+  font-size:13px; font-weight:650; text-align:center;
+}
+.login-box .ic-register-links button:hover {color:#d6f3ff; background:rgba(56,189,248,.07); transform:none; box-shadow:none;}
+#ownerRegistrationInfo {font-size:12px; line-height:1.55; background:#0b1729;
+ border:1px solid rgba(245,158,11,.3); border-radius:11px; color:#e2e8f0;
+ padding:12px; margin:4px 0 15px;}
+#multiSignUpDetails {padding:12px; background:rgba(56,189,248,.04); border:1px solid rgba(56,189,248,.17); border-radius:12px;}
+#multiSignUpDetails summary {font-weight:700;}
+#multiSignUpDetails[open] {margin-top:13px;}
+#multiSignUpDetails form {margin-top:13px;}
+#multiSignUpDetails button[type=submit] {width:100%; margin-top:8px;}
+
 @media(max-width:420px) {
     .login-premium { padding:22px 17px; }
     .login-role-options { gap:8px; }
@@ -1360,7 +1377,7 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 
 <div class="login-brand">
     <div class="login-mark">IC</div>
-    <h1>IMPORTACIONES CÁRDENAS</h1>
+    <h1>GESTIÓN DE VENTAS Y STOCK </h1>
     <p class="muted">Sistema de ventas e inventario</p>
 </div>
 
@@ -1375,6 +1392,24 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
         <span class="role-name">TRABAJADOR</span>
     </button>
 </div>
+
+<div class="ic-register-links" aria-label="Opciones según tipo de acceso">
+  <button type="button" id="ownerRegisterLink" hidden>¿No tienes cuenta? Registra tu negocio</button>
+  <p id="workerInvitationHelp" class="muted" hidden>Los trabajadores solo pueden acceder por invitación de su empleador. Si aún no estás autorizado, solicita un enlace al dueño del negocio.</p>
+</div>
+<div id="icInviteCompany" class="panel" hidden style="font-size:13px;margin-bottom:12px" role="status"></div>
+<details id="ownerSignUpDetails" hidden>
+  <summary>Crear cuenta de administrador y solicitar mi negocio</summary>
+  <p class="muted" style="font-size:12px;margin:12px 0">Tu empresa quedará pendiente de revisión del superadministrador. Crear una cuenta no da acceso inmediato.</p>
+  <form id="ownerSignUpForm">
+    <label>Nombre de tu negocio<input id="ownerSignUpBusiness" required maxlength="100" minlength="3" autocomplete="organization" placeholder="Mi negocio"></label>
+    <label>Correo del dueño<input id="ownerSignUpEmail" type="email" required autocomplete="email" placeholder="dueño@ejemplo.com"></label>
+    <label>Contraseña (mínimo 8 caracteres)<input id="ownerSignUpPassword" type="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Teléfono (opcional)<input id="ownerSignUpPhone" maxlength="30" type="tel" autocomplete="tel" placeholder="Teléfono de contacto"></label>
+    <button type="submit" class="green" id="ownerSignUpButton">Enviar registro de mi negocio</button>
+  </form>
+  <p id="ownerSignUpStatus" class="muted" role="status"></p>
+</details>
 
 <div id="loginCredentials" hidden>
     <h2 id="selectedLoginTitle">Iniciar sesión</h2>
@@ -1398,19 +1433,20 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 </form>
 
 
-<details id="multiSignUpDetails">
-  <summary>¿No tienes cuenta? Crear cuenta de trabajador</summary>
+<details id="multiSignUpDetails" hidden>
+  <summary>Crear cuenta con la invitación de tu empresa</summary>
+  <p class="muted" style="font-size:12px;margin-top:12px">Solo el correo invitado por tu empleador podrá enviar la solicitud. El dueño debe aprobarte antes de entrar.</p>
   <form id="multiSignUpForm">
     <label>Correo electrónico<input type="email" id="multiSignUpEmail" autocomplete="email" required></label>
     <label>Contraseña (mínimo 8 caracteres)<input type="password" id="multiSignUpPassword" autocomplete="new-password" minlength="8" required></label>
     <button type="submit" id="multiSignUpButton">Crear cuenta</button>
   </form>
   <p id="multiSignUpStatus" class="muted" role="status"></p>
-  <p class="muted" style="font-size:12px">Podría requerirse confirmar el correo electrónico, según la configuración de Supabase. Después el dueño aprobará tu solicitud.</p>
+  <p class="muted" style="font-size:12px">Si Supabase solicita confirmar el correo, abre el enlace de confirmación y vuelve a iniciar sesión con tu invitación.</p>
 </details>
 
 <p id="loginError" style="color:#f87171" role="alert"></p>
-<p class="muted" style="text-align:center;font-size:12px">Los trabajadores nuevos necesitan aprobación del administrador antes de ingresar.</p>
+<p class="muted" id="loginRoleHint" style="text-align:center;font-size:12px">Selecciona Administrador para iniciar sesión o registrar tu negocio; Trabajador para ingresar a tu empresa autorizada.</p>
 </div>
 </section>
 
@@ -1419,17 +1455,27 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 <!-- V6.4: cuenta autenticada que solicita la aprobación de su dueño -->
 <section id="multiWorkerRequestPanel" hidden aria-label="Solicitud de ingreso a una empresa">
  <div class="panel">
-  <h1>Solicitar acceso a una empresa</h1>
+  <h1>Acceso del trabajador</h1>
   <p id="multiRequestIdentity" class="muted"></p>
-  <p class="multi-small">Elige tu negocio y envía la solicitud. Solo su dueño podrá aprobarte. Mientras esté pendiente o rechazada, no podrás vender ni consultar sus productos.</p>
-  <label>Empresa<select id="multiRequestCompany"></select></label>
+  <p class="multi-small">No tienes acceso activo a un negocio. Solicita al administrador de tu empresa un enlace de invitación. Cuando lo uses con tu correo, el dueño podrá aprobar tu solicitud. No puedes elegir libremente otros negocios.</p>
   <div class="multi-actions">
-    <button type="button" class="green" id="multiRequestSend">Solicitar acceso</button>
-    <button type="button" id="multiRequestRefresh">Actualizar estado</button>
+    <button type="button" id="multiRequestRefresh">Comprobar aprobación</button>
     <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
   </div>
   <p id="multiRequestStatus" role="status" class="muted"></p>
   <div id="multiRequestHistory" class="multi-small"></div>
+ </div>
+</section>
+
+<section id="ownerPendingPanel" hidden aria-label="Registro de nuevo negocio">
+ <div class="panel" style="max-width:720px;margin:8vh auto">
+  <h1>Registro de negocio</h1>
+  <p class="muted">Tu solicitud debe ser revisada por el superadministrador. Hasta que se cree tu negocio y se te asigne como administrador, no tendrás acceso a ventas ni inventarios.</p>
+  <p id="ownerPendingIdentity" class="muted"></p>
+  <div id="ownerPendingList" class="multi-small"></div>
+  <p id="ownerPendingStatus" role="status"></p>
+  <button type="button" id="ownerPendingRefresh">Actualizar estado</button>
+  <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
  </div>
 </section>
 
@@ -1441,19 +1487,20 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
         <span class="multi-app-icon" aria-hidden="true">IC</span>
         <div>
           <strong>IMPORTACIONES CÁRDENAS</strong>
-          <small>V6.7 · Multiempresa</small>
+          <small>V6.7.5 · Multiempresa</small>
         </div>
       </div>
       <nav class="multi-business-nav" aria-label="Navegación de la empresa">
-        <button type="button" class="is-active" onclick="multiGoToSection('multiTopAnchor')"><span>⌂ Inicio</span></button>
+        <button type="button" id="multiNavGlobalHome" onclick="closeMultiEmpresaPilot()" hidden><span>⌂ Inicio</span></button>
+        <button type="button" id="multiNavBusinessHome" class="is-active" onclick="multiGoToSection('multiTopAnchor')"><span>⌂ Inicio</span></button>
         <button type="button" id="multiNavSale" onclick="multiGoToSection('multiSalesPanel')"><span>🛒 Nueva venta</span></button>
-        <button type="button" onclick="multiGoToSection('multiInventoryPanel')"><span>▦ Inventario</span></button>
+        <button type="button" id="multiNavInventory" onclick="multiGoToSection('multiInventoryPanel')"><span>▦ Inventario</span></button>
         <button type="button" id="multiNavHistory" onclick="multiGoToSection('multiHistoryPanel')"><span>▤ Historial y reportes</span></button>
         <button type="button" id="multiNavWorkers" onclick="multiGoToSection('multiWorkersPanel')"><span>♙ Aprobar trabajadores</span><span class="multi-nav-badge" id="multiNavWorkersBadge" hidden>0</span></button>
       </nav>
     </div>
     <div class="multi-sidebar-footer">
-      <button type="button" id="multiBackButton" onclick="closeMultiEmpresaPilot()" hidden>← Volver al sistema actual</button>
+
       <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -1471,12 +1518,20 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
         <span class="multi-pill"><span class="dot"></span><span id="multiBusinessRole">Verificando acceso</span></span>
         <span class="multi-pill" id="multiUsuario">Cuenta autenticada</span>
         <time id="multiBusinessClock" aria-label="Fecha y hora de Perú">Hora de Perú</time>
-        <button type="button" class="red" onclick="logout()">Cerrar sesión</button>
       </div>
     </header>
 
     <div id="multiHomeView" class="multi-screen" data-screen="home">
-    <section class="multi-kpis" aria-label="Indicadores del negocio">
+    <section id="multiSupervisorPanel" class="panel" hidden aria-label="Supervisión de empresas" style="margin-bottom:20px">
+      <span class="multi-section-kicker">SUPERVISIÓN GENERAL</span>
+      <h2>Empresas registradas</h2>
+      <p class="muted">Consulta la empresa seleccionada desde tu panel general. Cada dueño administra su inventario, sus ventas y su personal.</p>
+      <label for="multiSupervisorEmpresaSelect" style="display:block;max-width:420px">Empresa a supervisar
+        <select id="multiSupervisorEmpresaSelect" aria-label="Empresa a supervisar"></select>
+      </label>
+      <p class="muted" id="multiSupervisorStatus" role="status" style="margin-top:10px"></p>
+    </section>
+    <section class="multi-kpis" id="multiKpisSection" aria-label="Indicadores del negocio">
       <article class="multi-kpi">
         <span>Productos activos</span>
         <strong id="multiKpiProducts">—</strong>
@@ -1499,14 +1554,14 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
       </article>
     </section>
 
-    <section class="multi-quick-section" aria-label="Accesos principales">
+    <section class="multi-quick-section" id="multiQuickSection" aria-label="Accesos principales">
       <h2>Accesos principales</h2>
       <div class="multi-quick-grid">
         <button type="button" id="multiQuickSale" class="multi-quick-card" onclick="multiGoToSection('multiSalesPanel')">
           <span class="multi-quick-icon">🛒</span>
           <div><strong>Punto de venta (POS)</strong><small>Registrar venta y descontar stock</small></div>
         </button>
-        <button type="button" class="multi-quick-card" onclick="multiGoToSection('multiInventoryPanel')">
+        <button type="button" id="multiQuickInventory" class="multi-quick-card" onclick="multiGoToSection('multiInventoryPanel')">
           <span class="multi-quick-icon">📦</span>
           <div><strong>Control de Inventario</strong><small>Consultar y editar productos</small></div>
         </button>
@@ -1517,7 +1572,7 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
       </div>
     </section>
 
-    <p class="multi-notice"><strong>Versión 6.7 · Modo Multiempresa.</strong> Este panel mantiene separada la información de cada negocio mediante políticas RLS en Supabase. Las ventas generan tickets internos.</p>
+    <p class="multi-notice"><strong>Versión 6.7.4 · Modo Multiempresa.</strong> Este panel mantiene separada la información de cada negocio mediante políticas RLS en Supabase. Las ventas generan tickets internos.</p>
     </div>
 
     <div class="panel multi-inventory-panel multi-screen" data-screen="inventory" id="multiInventoryPanel">
@@ -1629,7 +1684,19 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
       <section class="panel multi-screen" data-screen="workers" id="multiWorkersPanel" hidden aria-label="Aprobaciones de trabajadores de la empresa">
         <span class="multi-section-kicker">EQUIPO Y PERMISOS</span>
         <h2>👥 Aprobación de trabajadores</h2>
-        <p class="muted multi-small">Solo el dueño/administrador de esta empresa puede aprobar, rechazar o desactivar trabajadores.</p>
+        <p class="muted multi-small">Solo el dueño/administrador de esta empresa puede invitar, aprobar, rechazar o desactivar trabajadores.</p>
+        <form id="multiInviteWorkerForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:13px">
+          <label style="flex:1;min-width:180px">Correo del trabajador
+            <input id="multiInviteEmail" type="email" required placeholder="trabajador@ejemplo.com">
+          </label>
+          <button type="submit" class="green" id="multiInviteSubmit">Crear enlace de invitación</button>
+        </form>
+        <div id="multiInviteOutput" hidden>
+          <p class="muted multi-small">Enlace exclusivo para este correo; vence a las 48 horas. Envíalo al trabajador por WhatsApp o correo.</p>
+          <textarea id="multiInviteLink" rows="3" readonly style="width:100%;resize:none"></textarea>
+          <button id="multiCopyInvite" type="button">Copiar enlace</button>
+        </div>
+        <p id="multiInviteStatus" class="multi-status" role="status"></p>
         <button type="button" id="multiRefreshWorkers">↻ Actualizar solicitudes</button>
         <p id="multiWorkersStatus" class="multi-status" role="status"></p>
         <div id="multiWorkersList" class="multi-sales-history"></div>
@@ -1744,7 +1811,12 @@ Stock bajo (≤ 5) <span class="metric-hint">Ver productos ↗</span>
 <button onclick="showPage('helpPage')">❔ Ayuda y soporte</button>
 </div>
 </div>
-
+<div class="panel" id="superadminOwnerRequests" hidden>
+  <h2>Solicitudes de nuevos negocios</h2>
+  <p class="muted">Las cuentas nuevas no se activan automáticamente. Revisa los datos y da de alta la empresa con permisos seguros desde tu procedimiento de superadministración.</p>
+  <button id="refreshOwnerRequests" type="button">Actualizar solicitudes</button>
+  <div id="ownerRequestsList" class="muted" role="status"></div>
+</div>
 </section>
 
 <!-- ====================================== -->
@@ -1911,7 +1983,7 @@ Actualizar historial
 
 <section id="ownerSettingsPage" class="page" hidden>
   <div class="panel ic-owner-panel">
-    <div class="ic-section-heading"><div><h2>⚙ Configuración del negocio</h2><p class="muted">Solo el administrador puede guardar estos datos. Se mostrarán en el encabezado y los tickets.</p></div><span class="ic-mini-tag">Administrador</span></div>
+    <div class="ic-section-heading"><div><h2>⚙ Configuración del dueño</h2><p class="muted">Datos del sistema principal de Importaciones Cárdenas. Solo un administrador autorizado puede modificarlos; no son los datos de otros negocios registrados.</p></div><span class="ic-mini-tag">Administrador</span></div>
     <form id="ownerSettingsForm">
       <div class="ic-form-grid">
         <div><label for="ownerName">Nombre comercial</label><input id="ownerName" maxlength="120" required placeholder="Nombre del negocio"></div>
@@ -1922,7 +1994,11 @@ Actualizar historial
         <div><label for="ownerTicketMessage">Mensaje del ticket</label><input id="ownerTicketMessage" maxlength="180" placeholder="Gracias por su compra"></div>
       </div>
       <p class="muted" id="ownerEmailNote">No uses correos inventados. Este campo necesita una columna adicional en Supabase.</p>
-      <button id="saveOwnerSettingsButton" type="submit" class="green">Guardar configuración</button>
+      <div class="actions">
+        <button id="editOwnerSettingsButton" type="button">✎ Editar datos</button>
+        <button id="saveOwnerSettingsButton" type="submit" class="green" hidden>Guardar cambios</button>
+        <button id="cancelOwnerSettingsButton" type="button" class="ic-ghost" hidden>Cancelar</button>
+      </div>
       <p id="ownerSettingsStatus" role="status" aria-live="polite" class="muted"></p>
     </form>
   </div>
@@ -2059,7 +2135,16 @@ let multiSaleLastError = '';
 let multiSaleBusy = false;
 let multiLastSale = null;
 let multiWorkerRequestBusy = false;
-function multiCanSell() { return !!multiCurrentMembership() && ['administrador','trabajador'].includes(multiCurrentMembership().rol); }
+// Token de invitación, no se confunde con empresa_id ni concede permisos.
+const icInviteParameter = new URLSearchParams(location.search).get('invitacion');
+const icInviteToken = /^[a-f0-9-]{36}$/i.test(icInviteParameter || '') ? icInviteParameter : null;
+if (icInviteToken) sessionStorage.setItem('ic_worker_invite_v675',icInviteToken);
+function icPendingInvite() { return icInviteToken || sessionStorage.getItem('ic_worker_invite_v675'); }
+function icSiteUrl() {
+  return new URL(location.pathname, location.origin).href;
+}
+
+function multiCanSell() { return !multiPilotFromLegacy && !!multiCurrentMembership() && ['administrador','trabajador'].includes(multiCurrentMembership().rol); }
 function multiPendingKey() { return 'ic_v64_pending_' + multiCurrentUserId + '_' + multiPilotCompanyId; }
 function multiRestorePendingSale() {
     multiSalePending = null; multiSaleCart = [];
@@ -2135,7 +2220,7 @@ function multiCurrentMembership() {
     return multiPilotMemberships.find(m => m.empresa_id === multiPilotCompanyId) || null;
 }
 function multiCanEdit() {
-    return !!multiCurrentMembership() && multiCurrentMembership().rol === 'administrador';
+    return !multiPilotFromLegacy && !!multiCurrentMembership() && multiCurrentMembership().rol === 'administrador';
 }
 
 async function openMultiEmpresaPilot() {
@@ -2171,42 +2256,72 @@ async function enterMultiEmpresaPilot(user, memberships, fromLegacy = false) {
     $('app').hidden = true;
     $('multiEmpresaMode').hidden = false;
     $('multiWorkerRequestPanel').hidden = true;
-    $('multiBackButton').hidden = !fromLegacy;
+    $('ownerPendingPanel').hidden = true;
+    // El supervisor regresa al panel general sin cerrar la sesión.
+    // Los dueños y trabajadores conservan Inicio dentro de su propio negocio.
+    $('multiNavGlobalHome').hidden = !fromLegacy;
+    $('multiNavBusinessHome').querySelector('span').textContent =
+        fromLegacy ? '▣ Resumen de empresa' : '⌂ Inicio';
+    $('multiNavInventory').hidden = fromLegacy;
+    $('multiQuickInventory').hidden = fromLegacy;
+    $('multiKpisSection').hidden = fromLegacy;
+    $('multiQuickSection').hidden = fromLegacy;
+    $('multiSupervisorPanel').hidden = !fromLegacy;
     $('multiUsuario').textContent = (user.email || 'Cuenta') +
         (fromLegacy ? ' · Administración general (vista piloto)' : ' · Empresa autorizada');
     const select = $('multiEmpresaSelect');
-    select.replaceChildren();
-    allowed.forEach(e => {
-        const option = document.createElement('option');
-        option.value = e.id;
-        option.textContent = e.nombre;
-        select.append(option);
+    const supervisorSelect = $('multiSupervisorEmpresaSelect');
+    [select, supervisorSelect].forEach(control => {
+        control.replaceChildren();
+        allowed.forEach(e => {
+            const option = document.createElement('option');
+            option.value = e.id;
+            option.textContent = e.nombre;
+            control.append(option);
+        });
+        control.value = multiPilotCompanyId;
+        control.onchange = () => multiChangeSelectedCompany(control.value);
     });
-    select.value = multiPilotCompanyId;
-    select.onchange = () => {
-        if (multiSaleBusy) { select.value = multiPilotCompanyId; return; }
-        multiPilotCompanyId = select.value;
-        multiPilotEditId = null;
-        $('multiBuscar').value = '';
-        multiResetSaleState();
-        multiRestorePendingSale();
-        multiRenderModulePermissions();
-        multiGoToSection('multiTopAnchor');
-        multiUpdateBusinessHeader();
-        resetMultiEmpresaProducto();
-        loadMultiEmpresaProductos();
-        multiLoadWorkerRequests();
-        multiLoadSalesHistory();
-    };
     multiResetSaleState();
     multiRestorePendingSale();
     multiRenderModulePermissions();
     multiGoToSection('multiTopAnchor');
     multiUpdateBusinessHeader();
     resetMultiEmpresaProducto();
-    await loadMultiEmpresaProductos();
+    if (!fromLegacy) await loadMultiEmpresaProductos();
     multiLoadWorkerRequests();
     multiLoadSalesHistory();
+}
+
+function multiChangeSelectedCompany(nextId) {
+    const select = $('multiEmpresaSelect');
+    const supervisorSelect = $('multiSupervisorEmpresaSelect');
+    if (multiSaleBusy || !multiPilotCompanies.some(e => String(e.id) === String(nextId))) {
+        select.value = multiPilotCompanyId;
+        supervisorSelect.value = multiPilotCompanyId;
+        return;
+    }
+    const oldView = $('multiTopAnchor').dataset.view;
+    multiPilotCompanyId = nextId;
+    select.value = nextId;
+    supervisorSelect.value = nextId;
+    multiPilotEditId = null;
+    multiPilotProducts = [];
+    $('multiBuscar').value = '';
+    multiResetSaleState();
+    multiRestorePendingSale();
+    multiRenderModulePermissions();
+    multiUpdateBusinessHeader();
+    resetMultiEmpresaProducto();
+    // Mantener la pantalla de inventario del dueño; el supervisor queda en su resumen.
+    if (multiPilotFromLegacy) multiGoToSection('multiTopAnchor');
+    else if (oldView === 'inventory') multiGoToSection('multiInventoryPanel');
+    else multiGoToSection('multiTopAnchor');
+    if (!multiPilotFromLegacy) {
+        loadMultiEmpresaProductos();
+        multiLoadWorkerRequests();
+        multiLoadSalesHistory();
+    }
 }
 
 function closeMultiEmpresaPilot() {
@@ -2225,7 +2340,7 @@ function resetMultiEmpresaProducto() {
 }
 
 async function loadMultiEmpresaProductos() {
-    if (!multiPilotOpen || !multiPilotCompanyId) return;
+    if (!multiPilotOpen || !multiPilotCompanyId || multiPilotFromLegacy) return;
     const requestNumber = ++multiPilotRequestNumber;
     const companyId = multiPilotCompanyId;
     const status = $('multiEmpresaEstado');
@@ -2400,6 +2515,7 @@ function multiGoToSection(id) {
     if (!view) return;
     if ((view === 'sale' || view === 'history') && !multiCanSell()) return;
     if (view === 'workers' && !multiCanEdit()) return;
+    if (view === 'inventory' && multiPilotFromLegacy) return;
     $('multiTopAnchor').dataset.view = view;
     const nav = $('multiEmpresaMode').querySelectorAll('.multi-business-nav button');
     nav.forEach(button => {
@@ -2438,6 +2554,9 @@ function multiUpdateBusinessHeader() {
     $('multiNavSale').hidden = !multiCanSell();
     $('multiNavWorkers').hidden = !multiCanEdit();
     $('multiNavHistory').hidden = !multiCanSell();
+    $('multiSupervisorStatus').textContent = multiPilotFromLegacy
+        ? 'Supervisando: ' + name + '. Acceso de consulta; el inventario y los cambios quedan a cargo del dueño.'
+        : '';
     $('multiKpiSalesCard').hidden = !multiCanSell();
     $('multiKpiWorkersCard').hidden = !multiCanEdit();
     $('multiKpiSales').textContent = '—';
@@ -2682,70 +2801,175 @@ async function multiResolveWorker(request, action) {
 }
 $('multiRefreshWorkers').addEventListener('click',multiLoadWorkerRequests);
 
+async function icUseWorkerInvite() {
+    const token = icPendingInvite();
+    if (!token) return null;
+    const {data,error}=await supabaseClient.rpc('multi_usar_invitacion',{p_token:token});
+    if (error) throw error;
+    sessionStorage.removeItem('ic_worker_invite_v675');
+    return data;
+}
 async function enterMultiWorkerRequest(user) {
-    if(!user?.id) throw new Error('Inicia sesión para solicitar acceso');
+    if (!user?.id) throw new Error('Inicia sesión para comprobar tu autorización');
     resetMultiPilotState();
     $('login').hidden=true; $('authLoading').hidden=true; $('app').hidden=true;
+    $('ownerPendingPanel').hidden = true;
     $('multiWorkerRequestPanel').hidden=false;
     $('multiRequestIdentity').textContent='Cuenta: '+(user.email||'usuario');
-    $('multiRequestStatus').textContent='Cargando empresas…';
-    const {data,error}=await supabaseClient.rpc('multi_empresas_para_solicitud');
-    if(error) {
-        $('multiRequestStatus').textContent='Para solicitar acceso, primero hay que ejecutar el SQL V6.4 en Supabase. '+error.message;
-        return;
+    $('multiRequestStatus').textContent='Sin autorización. Pide a tu empleador un enlace de invitación.';
+    if (icPendingInvite()) {
+       try {
+         const response=await icUseWorkerInvite();
+         $('multiRequestStatus').textContent=response?.mensaje || 'Solicitud pendiente de aprobación.';
+       } catch(e) { $('multiRequestStatus').textContent='No se pudo aplicar la invitación: '+e.message; }
     }
-    const select=$('multiRequestCompany'); select.replaceChildren();
-    (data||[]).forEach(e=>{const opt=el('option',e.nombre);opt.value=e.id;select.append(opt);});
-    if(!(data||[]).length) $('multiRequestStatus').textContent='Aún no hay empresas disponibles.';
-    else $('multiRequestStatus').textContent='Selecciona tu empresa y envía la solicitud.';
     await multiRefreshMyRequests();
 }
 async function multiRefreshMyRequests() {
     if($('multiWorkerRequestPanel').hidden) return;
     const {data,error}=await supabaseClient.auth.getUser();
-    if(error||!data?.user) {showLoginScreen('Tu sesión caducó');return;}
+    if (error && icIsTemporarySessionError(error)) {
+        $('multiRequestStatus').textContent = 'No se pudo comprobar el permiso por conexión. Reintenta luego.';return;
+    }
+    if(error||!data?.user) {showLoginScreen('Tu sesión caducó. Ingresa nuevamente.');return;}
     try {
         const memberships=await getMultiPilotMemberships(data.user.id);
         if(memberships.length) {await enterMultiEmpresaPilot(data.user,memberships,false);return;}
         const {data:requests,error:err}=await supabaseClient.from('solicitudes_trabajadores')
-            .select('empresa_id,estado,creado_en').order('creado_en',{ascending:false});
+            .select('estado,creado_en').eq('usuario_id',data.user.id).order('creado_en',{ascending:false});
         if(err) throw err;
-        const names=new Map([...$('multiRequestCompany').options].map(o=>[o.value,o.textContent]));
         $('multiRequestHistory').replaceChildren();
-        for(const x of requests||[]) $('multiRequestHistory').append(el('p',(names.get(x.empresa_id)||'Empresa')+' · '+x.estado));
-        if((requests||[]).some(x=>x.estado==='pendiente')) $('multiRequestStatus').textContent='Solicitud pendiente: espera que el dueño la apruebe.';
-    } catch(e) { $('multiRequestStatus').textContent='No se pudo revisar la solicitud: '+e.message; }
+        for(const x of requests||[]) $('multiRequestHistory').append(el('p','Solicitud de trabajador · '+x.estado));
+        if((requests||[]).some(x=>x.estado==='pendiente'))
+            $('multiRequestStatus').textContent='Tu solicitud está pendiente. Espera la aprobación del dueño.';
+        else if(!icPendingInvite())
+            $('multiRequestStatus').textContent='No tienes acceso a una empresa. Solicita una invitación a tu empleador.';
+    } catch(e) { $('multiRequestStatus').textContent='No se pudo comprobar el permiso: '+e.message; }
 }
-$('multiRequestSend').addEventListener('click',async()=>{
-    if(multiWorkerRequestBusy) return;
-    const companyId=$('multiRequestCompany').value;
-    if(!companyId) return;
-    multiWorkerRequestBusy=true; $('multiRequestSend').disabled=true;
-    $('multiRequestStatus').textContent='Enviando solicitud…';
-    try {
-        const {data,error}=await supabaseClient.rpc('multi_solicitar_acceso',{p_empresa_id:companyId});
-        if(error) throw error;
-        $('multiRequestStatus').textContent=data?.mensaje||'Solicitud registrada. El dueño decidirá.';
-        await multiRefreshMyRequests();
-    }catch(e){$('multiRequestStatus').textContent='No se pudo enviar: '+e.message;}
-    finally{multiWorkerRequestBusy=false;$('multiRequestSend').disabled=false;}
-});
 $('multiRequestRefresh').addEventListener('click',multiRefreshMyRequests);
 $('multiSignUpForm').addEventListener('submit',async e=>{
     e.preventDefault();
+    if(!icPendingInvite()) { $('multiSignUpStatus').textContent='Necesitas un enlace de tu empleador.'; return; }
     const email=$('multiSignUpEmail').value.trim(),password=$('multiSignUpPassword').value;
     const button=$('multiSignUpButton'); button.disabled=true;
-    $('multiSignUpStatus').textContent='Creando cuenta…';
-    try{
-        const {data,error}=await supabaseClient.auth.signUp({email,password});
+    $('multiSignUpStatus').textContent='Creando cuenta de trabajador…';
+    try {
+        const redirectTo=icSiteUrl()+'?invitacion='+encodeURIComponent(icPendingInvite());
+        const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:redirectTo,data:{tipo_registro:'trabajador'}}});
         if(error) throw error;
         $('multiSignUpStatus').textContent=data?.session ?
-          'Cuenta creada. Seleccioná tu empresa para solicitar acceso.' :
-          'Revisá tu correo y confirmá tu cuenta antes de iniciar sesión.';
+            'Cuenta creada. Aplicando tu invitación…' :
+            'Revisa tu correo para confirmar tu cuenta. Luego abre otra vez tu invitación e inicia sesión.';
         if(data?.session?.user) await enterMultiWorkerRequest(data.session.user);
     }catch(e){$('multiSignUpStatus').textContent='No se pudo crear la cuenta: '+e.message;}
     finally{button.disabled=false;}
 });
+
+async function icSubmitOwnerRequest(user) {
+  const negocio=String(user?.user_metadata?.negocio_pendiente_nombre||'').trim();
+  const telefono=String(user?.user_metadata?.negocio_pendiente_telefono||'').trim();
+  if (!negocio) return null;
+  const {data,error}=await supabaseClient.rpc('multi_registrar_solicitud_negocio',{
+    p_nombre:negocio,p_telefono:telefono||null
+  });
+  if (error) throw error;
+  return data;
+}
+async function enterOwnerPendingPanel(user) {
+    resetMultiPilotState();
+    $('login').hidden=true;$('authLoading').hidden=true;$('app').hidden=true;
+    $('multiWorkerRequestPanel').hidden=true;$('ownerPendingPanel').hidden=false;
+    $('ownerPendingIdentity').textContent='Cuenta: '+(user.email||'usuario');
+    $('ownerPendingStatus').textContent='Comprobando registro del negocio…';
+    await icRefreshOwnerPending(user);
+}
+async function icRefreshOwnerPending(user) {
+    try {
+       const {data,error}=await supabaseClient.from('solicitudes_negocios')
+         .select('nombre,estado,creado_en').eq('usuario_id',user.id).order('creado_en',{ascending:false});
+       if(error) throw error;
+       $('ownerPendingList').replaceChildren();
+       for(const r of data||[]) $('ownerPendingList').append(el('p',r.nombre+' · '+r.estado));
+       $('ownerPendingStatus').textContent = (data||[]).length ?
+          'Espera la revisión del superadministrador. Si tu negocio ya fue activado, cierra sesión y vuelve a ingresar.' :
+          'Aún no hay una solicitud. Confirma tu correo e inicia sesión para registrarla.';
+    }catch(e){$('ownerPendingStatus').textContent='No se pudo consultar la solicitud: '+e.message;}
+}
+$('ownerPendingRefresh').addEventListener('click',async()=>{
+  const {data,error}=await supabaseClient.auth.getUser();
+  if(error||!data?.user) return showLoginScreen('Inicia sesión nuevamente.');
+  const members=await getMultiPilotMemberships(data.user.id);
+  if(members.length) return enterMultiEmpresaPilot(data.user,members,false);
+  await icRefreshOwnerPending(data.user);
+});
+$('ownerSignUpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=$('ownerSignUpButton');button.disabled=true;
+  $('ownerSignUpStatus').textContent='Creando cuenta del dueño…';
+  try {
+    const nombre=$('ownerSignUpBusiness').value.trim();
+    const telefono=$('ownerSignUpPhone').value.trim();
+    const email=$('ownerSignUpEmail').value.trim();
+    const password=$('ownerSignUpPassword').value;
+    const {data,error}=await supabaseClient.auth.signUp({
+      email,password,options:{emailRedirectTo:icSiteUrl(),data:{
+        tipo_registro:'dueno',negocio_pendiente_nombre:nombre,negocio_pendiente_telefono:telefono
+      }}
+    });
+    if(error) throw error;
+    if(data?.session?.user) {
+       await icSubmitOwnerRequest(data.session.user);
+       await enterOwnerPendingPanel(data.session.user);
+    } else {
+       $('ownerSignUpStatus').textContent='Revisa el correo para confirmar tu cuenta. Luego inicia sesión como Administrador; tu solicitud quedará pendiente de aprobación.';
+    }
+  }catch(e){$('ownerSignUpStatus').textContent='No se pudo registrar el negocio: '+e.message;}
+  finally{button.disabled=false;}
+});
+
+$('multiInviteWorkerForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!multiCanEdit() || !multiPilotCompanyId) return;
+  const button=$('multiInviteSubmit'); button.disabled=true;
+  $('multiInviteStatus').textContent='Creando invitación segura…';
+  $('multiInviteOutput').hidden=true;
+  try {
+    if(location.protocol !== 'https:') throw new Error('Publica primero tu sistema en una dirección HTTPS para enviar enlaces que funcionen en otros dispositivos.');
+    const {data,error}=await supabaseClient.rpc('multi_crear_invitacion',{
+      p_empresa_id:multiPilotCompanyId,p_correo:$('multiInviteEmail').value.trim()
+    });
+    if(error) throw error;
+    const link=icSiteUrl()+'?invitacion='+encodeURIComponent(data.token);
+    $('multiInviteLink').value=link;
+    $('multiInviteOutput').hidden=false;
+    $('multiInviteStatus').textContent='Enlace generado. Envíalo solo al correo indicado; es válido durante 48 horas.';
+  }catch(error){$('multiInviteStatus').textContent='No se pudo invitar: '+error.message;}
+  finally{button.disabled=false;}
+});
+$('multiCopyInvite').addEventListener('click',async()=>{
+  const input=$('multiInviteLink');input.select();
+  try {await navigator.clipboard.writeText(input.value);$('multiInviteStatus').textContent='Enlace copiado.';}
+  catch(e){$('multiInviteStatus').textContent='Selecciona el enlace y cópialo manualmente.';}
+});
+async function icLoadOwnerRequests() {
+ const root=$('ownerRequestsList');
+ if(!isAdminRole() || $('app').hidden) return;
+ root.textContent='Buscando solicitudes…';
+ try {
+  const {data,error}=await supabaseClient.from('solicitudes_negocios')
+    .select('correo,nombre,telefono,estado,creado_en')
+    .eq('estado','pendiente').order('creado_en',{ascending:false}).limit(30);
+  if(error) throw error;
+  $('superadminOwnerRequests').hidden=false;
+  root.replaceChildren();
+  for(const r of data||[]) root.append(el('p',r.nombre+' · '+r.correo+' · '+(r.telefono||'Sin teléfono')+' · Pendiente'));
+  if(!(data||[]).length) root.textContent='No hay solicitudes pendientes visibles.';
+ } catch(e){
+  $('superadminOwnerRequests').hidden=true;
+  console.info('Panel de nuevos negocios no disponible:',e.message);
+ }
+}
+$('refreshOwnerRequests').addEventListener('click',icLoadOwnerRequests);
 
 // Los permisos se consultan en public.ic_profiles y NO se deducen del correo.
 let currentRole = null;
@@ -2783,12 +3007,14 @@ function showLoginScreen(message = '') {
     $('workersQuick').hidden = true;
     $('ownerSettingsNav').hidden = true;
     $('ownerSettingsQuick').hidden = true;
+    ownerSettingsEditing = false;
     $('recoveryPasswordScreen').hidden = true;
     $('forgotPasswordForm').hidden = true;
     $('loginCredentials').hidden = !selectedLoginRole;
     $('loginError').textContent = message;
     resetMultiPilotState();
     $('multiWorkerRequestPanel').hidden = true;
+    $('ownerPendingPanel').hidden = true;
 }
 
 async function getApprovedProfile(user) {
@@ -2877,24 +3103,83 @@ function cells(row,values) {
 // Selección visual del tipo de acceso. El rol real siempre se valida
 // contra el correo autenticado en Supabase; elegir un botón no concede permisos.
 let selectedLoginRole = null;
-document.querySelectorAll('[data-login-role]').forEach(button => {
-    button.addEventListener('click', () => {
-        selectedLoginRole = button.dataset.loginRole;
-        document.querySelectorAll('[data-login-role]').forEach(option => {
-            option.setAttribute('aria-pressed', String(option === button));
+// V6.7.1: evitar que una verificación de pestaña compita con un ingreso manual.
+let icLoginInProgress = false;
+let icSessionCheckInProgress = false;
+function icIsTemporarySessionError(error) {
+    const message = String(error?.message || error || '').toLowerCase();
+    const errorName = String(error?.name || '').toLowerCase();
+    const status = Number(error?.status || 0);
+    return navigator.onLine === false || status >= 500 ||
+        /retryable|network|fetch|timeout|timed out|offline|connection|load failed|failed to connect|aborterror/.test(message+' '+errorName);
+}
+function icSessionNotice(message = '') {
+    let banner = document.getElementById('icSessionNotice');
+    if (!banner && message) {
+        banner = document.createElement('div');
+        banner.id = 'icSessionNotice';
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live','polite');
+        Object.assign(banner.style, {
+            position:'fixed', left:'12px', right:'12px', bottom:'12px', zIndex:'9998',
+            margin:'auto', maxWidth:'600px', padding:'13px 17px',
+            border:'1px solid #d97706', borderRadius:'12px',
+            background:'#1b2535', color:'#fef3c7', boxShadow:'0 8px 28px #0009',
+            fontSize:'13px', textAlign:'center'
         });
-        $('loginCredentials').hidden = false;
-        $('selectedLoginTitle').textContent =
-            selectedLoginRole === 'admin' ? 'Ingreso de administrador' : 'Ingreso de trabajador';
-        $('loginError').textContent = '';
-        $('password').value = '';
-        $('username').focus();
-    });
+        document.body.append(banner);
+    }
+    if (!banner) return;
+    banner.textContent = message;
+    banner.hidden = !message;
+}
+// V6.7.5: administradores pueden solicitar alta; trabajadores solo con invitación.
+function icSetLoginRole(role) {
+    selectedLoginRole=role;
+    $('multiSignUpDetails').hidden = role!=='worker' || !icPendingInvite();
+    $('ownerSignUpDetails').hidden = role!=='admin';
+    $('ownerRegisterLink').hidden = role!=='admin';
+    $('workerInvitationHelp').hidden = role!=='worker' || !!icPendingInvite();
+    document.querySelectorAll('[data-login-role]').forEach(b=>
+        b.setAttribute('aria-pressed',String(b.dataset.loginRole===role)));
+    $('loginCredentials').hidden=false;
+    $('selectedLoginTitle').textContent=role==='admin'?'Ingreso de administrador':'Ingreso de trabajador';
+    $('loginError').textContent='';
+}
+$('ownerRegisterLink').addEventListener('click',()=>{
+    icSetLoginRole('admin');
+    $('loginCredentials').hidden=true;
+    $('ownerSignUpDetails').open=true;
+    $('ownerSignUpBusiness').focus();
 });
-
+document.querySelectorAll('[data-login-role]').forEach(button=>{
+   button.addEventListener('click',()=>{
+       icSetLoginRole(button.dataset.loginRole);
+       $('ownerSignUpDetails').open=false;
+       $('multiSignUpDetails').open=button.dataset.loginRole==='worker' && !!icPendingInvite();
+       $('password').value='';
+       $('username').focus();
+   });
+});
+if(icPendingInvite()) {
+  // El enlace es propio del trabajador y muestra la empresa, no el listado completo.
+  icSetLoginRole('worker');
+  $('multiSignUpDetails').open=true;
+  supabaseClient?.rpc('multi_ver_invitacion',{p_token:icPendingInvite()}).then(({data,error})=>{
+    $('icInviteCompany').hidden=false;
+    $('icInviteCompany').textContent=error ? 'No se pudo comprobar la invitación.' :
+        (data?.valida ? 'Invitación para trabajar en '+data.empresa+'. Si tienes cuenta, inicia sesión; si no, crea una cuenta con el mismo correo invitado.' : 'La invitación venció o fue utilizada. Pide al dueño una nueva.');
+  });
+}
 $('changeLoginRole').addEventListener('click', () => {
     selectedLoginRole = null;
     $('loginCredentials').hidden = true;
+    $('ownerSignUpDetails').hidden = true;
+    $('ownerSignUpDetails').open = false;
+    $('multiSignUpDetails').hidden = true;
+    $('multiSignUpDetails').open = false;
+    $('ownerRegisterLink').hidden = true;
+    $('workerInvitationHelp').hidden = true;
     $('loginForm').reset();
     $('loginError').textContent = '';
     document.querySelectorAll('[data-login-role]').forEach(option =>
@@ -2922,6 +3207,8 @@ $('loginForm').onsubmit = async e => {
 
     const boton = $('loginSubmit');
     boton.disabled = true;
+    icLoginInProgress = true;
+    icSessionNotice();
     try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({
             email: correo,
@@ -2942,7 +3229,7 @@ $('loginForm').onsubmit = async e => {
             let legacyProfile = null;
             try { legacyProfile = await getApprovedProfile(data.user); } catch (_) {}
             const hasCompanyEnrollment = selectedLoginRole === 'worker' &&
-                await multiHasWorkerEnrollment(data.user.id);
+                (Boolean(icPendingInvite()) || await multiHasWorkerEnrollment(data.user.id));
             if (hasCompanyEnrollment) {
                 await enterMultiWorkerRequest(data.user);
             } else if (legacyProfile?.status === 'approved') {
@@ -2950,16 +3237,29 @@ $('loginForm').onsubmit = async e => {
                     throw new Error('Esta cuenta no corresponde al tipo de acceso seleccionado.');
                 await enterAppWithUser(data.user, 'home', legacyProfile);
             } else if(selectedLoginRole === 'worker') {
+                if(data.user.user_metadata?.tipo_registro === 'dueno') throw new Error('Esta cuenta está registrada para administrar un negocio. Selecciona Administrador.');
                 await enterMultiWorkerRequest(data.user);
+            } else if(data.user.user_metadata?.tipo_registro === 'dueno') {
+                await icSubmitOwnerRequest(data.user);
+                await enterOwnerPendingPanel(data.user);
             } else {
-                throw new Error('Esta cuenta no tiene un acceso de administrador aprobado.');
+                throw new Error('Esta cuenta no tiene un acceso de administrador aprobado. Si no tienes cuenta, selecciona «Registra tu negocio».');
             }
         }
     } catch (error) {
         try { await supabaseClient.auth.signOut(); } catch (_) {}
-        showLoginScreen(error.message || 'No se pudo verificar el acceso.');
+        let detail = String(error?.message || 'No se pudo verificar el acceso.');
+        // Supabase no revela si falló el correo o la clave; tampoco lo deducimos.
+        if (/invalid login credentials|invalid email or password/i.test(detail))
+            detail = 'No se pudo ingresar con esos datos. Verifica el correo y la contraseña.';
+        else if (/email not confirmed/i.test(detail))
+            detail = 'Confirma tu correo electrónico y vuelve a ingresar.';
+        if (selectedLoginRole === 'worker')
+            detail += ' Si tu cuenta no está registrada o no tiene acceso, solicita a tu empleador una invitación para el negocio correcto.';
+        showLoginScreen(detail);
         $('password').value = '';
     } finally {
+        icLoginInProgress = false;
         boton.disabled = false;
     }
 };
@@ -3006,6 +3306,7 @@ async function restoreAuthSession() {
     }
     try {
         const { data, error } = await supabaseClient.auth.getSession();
+        if (icLoginInProgress) return; // La autenticación manual toma prioridad.
         if (error) throw error;
         if (data?.session?.user) {
             const savedPage = sessionStorage.getItem('ic_current_page') || 'home';
@@ -3015,17 +3316,23 @@ async function restoreAuthSession() {
             } else {
                 let profile = null;
                 try { profile = await getApprovedProfile(data.session.user); } catch (_) {}
-                if (profile?.role === 'worker' && await multiHasWorkerEnrollment(data.session.user.id))
+                if (profile?.role === 'worker' && (icPendingInvite() || await multiHasWorkerEnrollment(data.session.user.id)))
                     await enterMultiWorkerRequest(data.session.user);
                 else if (profile) await enterAppWithUser(data.session.user, savedPage, profile);
-                else await enterMultiWorkerRequest(data.session.user);
+                else if (data.session.user.user_metadata?.tipo_registro === 'dueno') {
+                    await icSubmitOwnerRequest(data.session.user);
+                    await enterOwnerPendingPanel(data.session.user);
+                } else await enterMultiWorkerRequest(data.session.user);
             }
         } else {
             showLoginScreen();
         }
     } catch (error) {
+        if (icLoginInProgress) return;
         console.error('No se pudo restaurar la sesión:', error);
-        showLoginScreen('No se pudo verificar tu sesión. Inicia sesión nuevamente.');
+        showLoginScreen(icIsTemporarySessionError(error)
+            ? 'No se pudo verificar la sesión por conexión. Revisa Internet e intenta ingresar.'
+            : 'No se pudo verificar tu sesión. Inicia sesión nuevamente.');
     }
 }
 
@@ -3040,6 +3347,7 @@ async function logout() {
     }
     sessionStorage.removeItem('ic_current_page');
     $('multiWorkerRequestPanel').hidden=true;
+    $('ownerPendingPanel').hidden=true;
     $('loginForm').reset();
     showLoginScreen();
 }
@@ -3147,6 +3455,7 @@ function showPage(id) {
 
     renderAll();
     if (id === 'workersPage') loadWorkers();
+    if (id === 'home' && isAdminRole()) icLoadOwnerRequests();
     if (id === 'ownerSettingsPage') renderOwnerSettingsForm();
     if (id === 'helpPage') renderSupportHelp();
     // Dejar listo el campo del lector al entrar a cada módulo.
@@ -4662,6 +4971,19 @@ async function loadBusinessSettings() {
     }
 }
 
+let ownerSettingsEditing = false;
+function setOwnerSettingsEditing(editing) {
+    ownerSettingsEditing = Boolean(editing) && isAdminRole();
+    const fields = $('ownerSettingsForm').querySelectorAll('input');
+    fields.forEach(field => {
+        field.disabled = !ownerSettingsEditing ||
+            (field.id === 'ownerSupportEmail' && !businessSettingsCanSaveSupportEmail);
+    });
+    $('editOwnerSettingsButton').hidden = ownerSettingsEditing;
+    $('saveOwnerSettingsButton').hidden = !ownerSettingsEditing;
+    $('cancelOwnerSettingsButton').hidden = !ownerSettingsEditing;
+}
+
 function renderOwnerSettingsForm() {
     if (!isAdminRole() || $('app').hidden) return;
     $('ownerName').value = businessSettings.name || '';
@@ -4670,15 +4992,25 @@ function renderOwnerSettingsForm() {
     $('ownerPhone').value = businessSettings.phone || '';
     $('ownerSupportEmail').value = businessSettings.support_email || '';
     $('ownerTicketMessage').value = businessSettings.ticket_message || '';
-    $('ownerSupportEmail').disabled = !businessSettingsCanSaveSupportEmail;
+    setOwnerSettingsEditing(false);
     $('ownerEmailNote').textContent = businessSettingsCanSaveSupportEmail
       ? 'Este correo debe pertenecer al negocio. Comprueba personalmente que puede recibir mensajes.'
       : 'Para activar el correo de soporte, primero se debe ejecutar el SQL opcional de configuración.';
 }
 
+$('editOwnerSettingsButton').addEventListener('click', () => {
+    if (!isAdminRole()) return;
+    setOwnerSettingsEditing(true);
+    $('ownerSettingsStatus').textContent = 'Puedes modificar los datos autorizados y guardar los cambios.';
+    $('ownerName').focus();
+});
+$('cancelOwnerSettingsButton').addEventListener('click', () => {
+    renderOwnerSettingsForm();
+    $('ownerSettingsStatus').textContent = 'Edición cancelada; no se guardaron cambios.';
+});
 $('ownerSettingsForm').addEventListener('submit', async event => {
     event.preventDefault();
-    if (!isAdminRole() || !supabaseClient) return;
+    if (!isAdminRole() || !supabaseClient || !ownerSettingsEditing) return;
     const status = $('ownerSettingsStatus');
     const button = $('saveOwnerSettingsButton');
     const payload = {
@@ -4707,7 +5039,8 @@ $('ownerSettingsForm').addEventListener('submit', async event => {
         if (!data) throw new Error('La política de seguridad no permitió modificar la configuración.');
         businessSettings = { ...DEFAULT_BUSINESS_SETTINGS, ...data };
         applyBusinessBrand();
-        status.textContent = 'Configuración guardada. El diseño y los tickets ya utilizan estos datos.';
+        renderOwnerSettingsForm();
+        status.textContent = 'Cambios guardados correctamente en Supabase. El encabezado y los tickets utilizan estos datos.';
     } catch (error) {
         status.textContent = 'No se pudo guardar: ' + error.message;
     } finally { button.disabled = false; }
@@ -4825,14 +5158,19 @@ if (supabaseClient) {
 // Al cargar la página, recuperar la sesión de Supabase antes de mostrar el acceso.
 restoreAuthSession();
 
-// Revalidar al regresar a la pestaña, por si el administrador revocó el acceso.
+// V6.7.1: revalidar al regresar sin confundir falta de Internet con sesión revocada.
+// Los permisos siguen consultándose en Supabase; un permiso revocado sí cierra el acceso.
 document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible' || (!currentRole && !multiPilotOpen && $('multiWorkerRequestPanel').hidden) || !supabaseClient) return;
+    if (document.visibilityState !== 'visible' || icLoginInProgress || icSessionCheckInProgress ||
+        (!currentRole && !multiPilotOpen && $('multiWorkerRequestPanel').hidden) || !supabaseClient) return;
+    icSessionCheckInProgress = true;
     try {
         const { data, error } = await supabaseClient.auth.getUser();
-        if (error || !data?.user) throw new Error('Sesión caducada. Ingresa nuevamente.');
-        if (!$('multiWorkerRequestPanel').hidden) { await multiRefreshMyRequests(); return; }
-        if (multiPilotOpen) {
+        if (error) throw error;
+        if (!data?.user) throw new Error('Sesión caducada. Ingresa nuevamente.');
+        if (!$('multiWorkerRequestPanel').hidden) {
+            await multiRefreshMyRequests();
+        } else if (multiPilotOpen) {
             const memberships = await getMultiPilotMemberships(data.user.id);
             if (!multiPilotFromLegacy && !memberships.some(m =>
                 m.empresa_id === multiPilotCompanyId)) {
@@ -4844,9 +5182,19 @@ document.addEventListener('visibilitychange', async () => {
             const profile = await getApprovedProfile(data.user);
             if (profile.role !== currentRole) throw new Error('Tus permisos cambiaron. Ingresa nuevamente.');
         }
+        icSessionNotice();
     } catch (error) {
-        showLoginScreen(error.message || 'Tu acceso ya no está autorizado.');
-        try { await supabaseClient.auth.signOut(); } catch (_) {}
+        if (icIsTemporarySessionError(error)) {
+            // Una falla de red no significa que el usuario haya perdido su sesión.
+            console.warn('Verificación de sesión aplazada por conexión:', error);
+            icSessionNotice('No se pudo verificar tu sesión por un problema de conexión. Tu sesión no se cerró; reconecta Internet y vuelve a esta pestaña.');
+        } else {
+            icSessionNotice();
+            showLoginScreen(error.message || 'Tu acceso ya no está autorizado.');
+            try { await supabaseClient.auth.signOut(); } catch (_) {}
+        }
+    } finally {
+        icSessionCheckInProgress = false;
     }
 });
 
