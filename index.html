@@ -1488,7 +1488,7 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
 
 /* V6.7.14: legibilidad y contraste de colores; sin cambiar la fuente del sistema. */
 #multiEmpresaMode {color-scheme:dark; font-size:15px; line-height:1.52;}
-#multiEmpresaMode[data-ic-theme="blanco"],#multiEmpresaMode[data-ic-theme="arena"] {color-scheme:light;}
+#multiEmpresaMode[data-ic-theme="blanco"],#multiEmpresaMode[data-ic-theme="arena"],#multiEmpresaMode[data-ic-theme="logo_claro"] {color-scheme:light;}
 #multiEmpresaMode .multi-sidebar,#multiEmpresaMode .multi-main {color:var(--ic-theme-text) !important;}
 #multiEmpresaMode .multi-theme-option .theme-label,#multiEmpresaMode label,
 #multiEmpresaMode .multi-business-nav button:not(.is-active),
@@ -1520,7 +1520,7 @@ nav button.active {box-shadow:inset 3px 0 0 var(--green),0 6px 20px rgba(0,0,0,.
  --blue:var(--ic-theme-primary);--muted:var(--ic-theme-muted);
  --line:color-mix(in srgb,var(--ic-theme-text) 19%,transparent);
  color-scheme:dark;font-size:15px;line-height:1.5;}
-#app[data-ic-admin-theme="blanco"],#app[data-ic-admin-theme="arena"] {color-scheme:light;}
+#app[data-ic-admin-theme="blanco"],#app[data-ic-admin-theme="arena"],#app[data-ic-admin-theme="logo_claro"] {color-scheme:light;}
 #app[data-ic-admin-theme] > aside {background:var(--ic-theme-side)!important;border-color:var(--line)!important;}
 #app[data-ic-admin-theme] > main {background:var(--ic-theme-bg)!important;}
 #app[data-ic-admin-theme] .panel,#app[data-ic-admin-theme] .metric,
@@ -1590,12 +1590,89 @@ body.ic-large-letters #multiEmpresaMode input,body.ic-large-letters #multiEmpres
 #globalLogoPreview { background:transparent !important; background-image:none !important; }
 
 
-/* V7.1 - Ajuste visual solicitado: logo general un poco más grande.
-   Únicamente dimensiones; conserva PNG transparente y lógica existente. */
-.ic-global-logo { width:56px; height:56px; }
-.login-brand .ic-global-logo { width:108px; height:108px; }
-#app .brand .ic-global-logo { width:52px; height:52px; }
-.ic-global-logo-preview { width:120px; height:120px; }
+/* V7.1 - Logo general ampliado sin alterar las funciones.
+   Acceso: 170px. Paneles: 70-72px para conservar la navegación.
+   PNG transparente y configuración existente intactos. */
+.ic-global-logo { width:72px; height:72px; }
+.login-brand .ic-global-logo { width:170px; height:170px; max-width:100%; }
+#app .brand .ic-global-logo { width:70px; height:70px; }
+.ic-global-logo-preview { width:170px; height:170px; max-width:100%; }
+
+/* V7.1: marca horizontal, título y subtítulo editables, sin tocar otros módulos. */
+.login-brand .ic-login-identity {display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;min-width:0;}
+.login-brand .ic-login-identity .ic-global-logo {width:170px;height:170px;min-width:170px;max-width:170px;margin:0;object-fit:contain;background:transparent!important;}
+.login-brand .ic-login-identity-text {flex:1;min-width:0;overflow-wrap:anywhere;}
+.login-brand .ic-login-identity-text h1 {font-size:clamp(14px,2.7vw,21px);line-height:1.25;letter-spacing:0;margin:0 0 7px;}
+.login-brand .ic-platform-subtitle {font-size:12px;line-height:1.5;color:#a5b4c8;margin:0;font-weight:450;letter-spacing:0;}
+.login-brand .ic-login-business-slogan:not([hidden]) {margin:10px 0 0;font-size:11px;}
+#app .brand, #multiEmpresaMode .multi-sidebar-brand {align-items:center;}
+#app .brand .ic-brand-copy, #multiEmpresaMode .ic-brand-copy {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;}
+#app .brand .ic-brand-main {display:block;font-size:13px;line-height:1.3;font-weight:750;}
+#app .brand .ic-platform-subtitle {display:block;font-size:10px;line-height:1.45;color:var(--ic-theme-muted,#94a3b8);font-weight:450;letter-spacing:0;text-transform:none;margin-top:4px;}
+#multiEmpresaMode .multi-sidebar-brand .ic-platform-subtitle {font-size:10px;line-height:1.4;color:var(--ic-theme-muted,#94a3b8);font-weight:450;letter-spacing:0;text-transform:none;margin-top:4px;}
+#multiEmpresaMode .multi-sidebar-brand strong {overflow-wrap:anywhere;}
+@media(max-width:430px) {
+  .login-brand .ic-login-identity {gap:9px;}
+  .login-brand .ic-login-identity .ic-global-logo {width:170px;height:170px;min-width:170px;max-width:170px;padding:2px;}
+  .login-brand .ic-login-identity-text h1 {font-size:14px;letter-spacing:0;}
+  .login-brand .ic-platform-subtitle {font-size:11px;}
+}
+
+/* V7.1: tema verde claro, legible y coherente con el logo. */
+#app[data-ic-admin-theme="logo_claro"] .metric strong {color:#087745 !important;}
+#app[data-ic-admin-theme="logo_claro"] nav button.active {color:#075f36!important;}
+#app[data-ic-admin-theme="logo_claro"] .ic-admin-theme-editor,
+#multiEmpresaMode[data-ic-theme="logo_claro"] .multi-theme-option {color:#143c2c;}
+#multiEmpresaMode[data-ic-theme="logo_claro"] input:not([type=checkbox]):not([type=radio]):not([type=file]),
+#multiEmpresaMode[data-ic-theme="logo_claro"] select,
+#multiEmpresaMode[data-ic-theme="logo_claro"] textarea {background:#fff!important;color:#143c2c!important;}
+#multiEmpresaMode[data-ic-theme="logo_claro"] .multi-business-nav button:not(.is-active),
+#multiEmpresaMode[data-ic-theme="logo_claro"] th,
+#multiEmpresaMode[data-ic-theme="logo_claro"] td {color:#143c2c!important;}
+#multiEmpresaMode[data-ic-theme="logo_claro"] .multi-quick-icon {background:#d1f2e0!important;color:#075f36!important;}
+
+/* El inicio de sesión adopta el tema general guardado o el último de la cuenta de negocio,
+   sin cambiar los temas de otras empresas ni exponer su configuración privada. */
+#login[data-ic-login-theme] {
+ background:var(--ic-login-bg);color:var(--ic-login-text); color-scheme:var(--ic-login-color-scheme);
+ --blue:var(--ic-login-primary); --muted:var(--ic-login-muted);
+ --line:color-mix(in srgb,var(--ic-login-text) 20%, transparent);
+}
+#login[data-ic-login-theme] .login-premium {
+ background:var(--ic-login-panel)!important;color:var(--ic-login-text)!important;
+ border-color:color-mix(in srgb,var(--ic-login-text) 19%,transparent)!important;
+ box-shadow:0 12px 38px rgba(7,78,45,.13),0 0 0 1px color-mix(in srgb,var(--ic-login-primary) 20%,transparent);
+ border-radius:22px!important;
+}
+#login[data-ic-login-theme] h1,#login[data-ic-login-theme] h2,
+#login[data-ic-login-theme] h3,#login[data-ic-login-theme] label,
+#login[data-ic-login-theme] .role-name {color:var(--ic-login-text)!important;}
+#login[data-ic-login-theme] .muted,#login[data-ic-login-theme] .login-prompt,
+#login[data-ic-login-theme] .ic-platform-subtitle,
+#login[data-ic-login-theme] .login-change-role {color:var(--ic-login-muted)!important;}
+#login[data-ic-login-theme] .login-role-card {background:var(--ic-login-side)!important;color:var(--ic-login-text)!important;
+ border-color:color-mix(in srgb,var(--ic-login-text) 20%,transparent)!important;}
+#login[data-ic-login-theme] .login-role-card[aria-pressed="true"] {background:color-mix(in srgb,var(--ic-login-primary) 15%,var(--ic-login-panel))!important;
+ border-color:var(--ic-login-primary)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--ic-login-primary) 22%,transparent)!important;}
+#login[data-ic-login-theme] .role-symbol {color:var(--ic-login-primary)!important;}
+#login[data-ic-login-theme] input,#login[data-ic-login-theme] select {
+ background:var(--ic-login-side)!important;color:var(--ic-login-text)!important;
+ border:1px solid color-mix(in srgb,var(--ic-login-text) 25%,transparent)!important;}
+#login[data-ic-login-theme] input::placeholder {color:var(--ic-login-muted);opacity:1;}
+#login[data-ic-login-theme] #loginSubmit,
+#login[data-ic-login-theme] button:not(.login-role-card):not(.login-change-role):not(.ic-ghost):not(.ic-subtle-link):not(.red):not(.green) {
+ background:var(--ic-login-primary);color:var(--ic-login-on-primary);}
+#login[data-ic-login-theme] .ic-register-links button,
+#login[data-ic-login-theme] .ic-subtle-link {color:var(--ic-login-primary)!important;
+ border-color:color-mix(in srgb,var(--ic-login-primary) 36%,transparent)!important;}
+#login[data-ic-login-theme="logo_claro"] .login-premium {border:2px solid #16a765!important;box-shadow:0 0 0 4px rgba(36,181,111,.08),0 18px 50px rgba(15,94,51,.16)!important;}
+#app[data-ic-admin-theme="logo_claro"] .panel,#app[data-ic-admin-theme="logo_claro"] .metric,
+#multiEmpresaMode[data-ic-theme="logo_claro"] .panel,#multiEmpresaMode[data-ic-theme="logo_claro"] .multi-quick-card,
+#multiEmpresaMode[data-ic-theme="logo_claro"] .multi-kpi {border:1px solid #b3dfc5!important;box-shadow:0 5px 17px rgba(31,110,61,.07)!important;}
+#login[data-ic-login-theme] .login-brand .ic-global-logo {background:transparent!important;}
+#login[data-ic-login-theme] #multiSignUpDetails,
+#login[data-ic-login-theme] #ownerSignUpDetails,
+#login[data-ic-login-theme] .ic-recovery-box {background:var(--ic-login-panel)!important;color:var(--ic-login-text)!important;}
 
 </style>
 </head>
@@ -1615,9 +1692,14 @@ body.ic-large-letters #multiEmpresaMode input,body.ic-large-letters #multiEmpres
 <div class="panel login-box login-premium">
 
 <div class="login-brand">
-    <img class="ic-global-logo" alt="Logo general de Gestión de Inventario y Ventas" hidden>
-    <h1 data-ic-platform-title>GESTIÓN DE INVENTARIO Y VENTAS</h1>
-    <p class="muted">Sistema de ventas e inventario</p>
+    <div class="ic-login-identity">
+        <img class="ic-global-logo" alt="Logo general de la plataforma" hidden>
+        <div class="ic-login-identity-text">
+            <h1 data-ic-platform-title>GESTIÓN DE INVENTARIO Y VENTAS</h1>
+            <p class="ic-platform-subtitle" data-ic-platform-subtitle>Gestión de inventario y ventas</p>
+        </div>
+    </div>
+    <p class="muted ic-login-business-slogan" hidden>Sistema de ventas e inventario</p>
 </div>
 
 <h2 class="login-prompt">Selecciona tu acceso</h2>
@@ -1724,9 +1806,9 @@ body.ic-large-letters #multiEmpresaMode input,body.ic-large-letters #multiEmpres
     <div>
       <div class="multi-sidebar-brand">
         <img class="ic-global-logo" alt="Logo del sistema" hidden>
-        <div>
+        <div class="ic-brand-copy">
           <strong data-ic-platform-title>GESTIÓN DE INVENTARIO Y VENTAS</strong>
-          <small>V7.1 · Multiempresa</small>
+          <small class="ic-platform-subtitle" data-ic-platform-subtitle>Gestión de inventario y ventas</small>
         </div>
       </div>
       <nav class="multi-business-nav" aria-label="Navegación de la empresa">
@@ -2046,7 +2128,7 @@ body.ic-large-letters #multiEmpresaMode input,body.ic-large-letters #multiEmpres
 
 <aside>
 
-<div class="brand"><img class="ic-global-logo" alt="Logo del sistema" hidden><span data-ic-platform-title>GESTIÓN DE INVENTARIO Y VENTAS</span></div>
+<div class="brand"><img class="ic-global-logo" alt="Logo del sistema" hidden><div class="ic-brand-copy"><span class="ic-brand-main" data-ic-platform-title>GESTIÓN DE INVENTARIO Y VENTAS</span><small class="ic-platform-subtitle" data-ic-platform-subtitle>Gestión de inventario y ventas</small></div></div>
 
 <nav>
 <button data-page="home">⌂ Inicio</button>
@@ -2320,12 +2402,18 @@ Actualizar historial
   <div class="panel ic-guide-card" id="icPlatformNameSettings">
     <h3>✎ Nombre general de la plataforma</h3>
     <p class="muted">El administrador general puede cambiar el texto «Gestión de Inventario y Ventas» que aparece en el inicio de sesión, el panel de administrador y los paneles de los negocios. Los nombres comerciales de cada empresa no cambiarán.</p>
-    <label for="icPlatformNameInput">Nombre que se mostrará en toda la plataforma</label>
-    <input id="icPlatformNameInput" type="text" maxlength="80" minlength="3" autocomplete="off" placeholder="GESTIÓN DE INVENTARIO Y VENTAS">
+    <label for="icPlatformNameInput">Nombre principal (junto al logo)</label>
+    <input id="icPlatformNameInput" type="text" maxlength="80" minlength="3" autocomplete="off" placeholder="Nombre de tu plataforma">
     <div class="actions" style="margin-top:10px">
       <button type="button" id="icPlatformNameSave" class="green">Guardar nombre general</button>
     </div>
     <p id="icPlatformNameStatus" class="muted" role="status" aria-live="polite">Este cambio se guarda en Supabase y se verá al volver a abrir la plataforma.</p>
+    <label for="icPlatformSubtitleInput" style="margin-top:15px;display:block">Subtítulo debajo del nombre (letras pequeñas)</label>
+    <input id="icPlatformSubtitleInput" type="text" maxlength="100" minlength="3" autocomplete="off" placeholder="Gestión de inventario y ventas">
+    <div class="actions" style="margin-top:10px">
+      <button type="button" id="icPlatformSubtitleSave" class="green">Guardar subtítulo</button>
+    </div>
+    <p id="icPlatformSubtitleStatus" class="muted" role="status" aria-live="polite">El subtítulo se guarda por separado y aparece junto al logo en el acceso y los paneles.</p>
   </div>
   <div class="panel ic-owner-panel">
     <div class="ic-section-heading"><div><h2>⚙ Configuración del dueño</h2><p class="muted">Datos del sistema principal de Gestión de Inventario y Ventas. Solo un administrador autorizado puede modificarlos; no son los datos de otros negocios registrados.</p></div><span class="ic-mini-tag">Administrador</span></div>
@@ -2361,7 +2449,7 @@ Actualizar historial
   </div>
   <div class="panel ic-guide-card ic-admin-theme-editor" id="icAdminAppearance" hidden>
     <h3>🎨 Apariencia del administrador general</h3>
-    <p class="muted">Elige un estilo para el panel principal. No cambiará los colores de Prueba A ni de otros negocios. Se guarda en este navegador para tu cuenta.</p>
+    <p class="muted">Elige colores para el administrador general y la pantalla de acceso. Al guardar se comparten mediante Supabase, sin cambiar el tema de cada negocio.</p>
     <div id="icAdminThemeOptions" class="ic-theme-grid" role="group" aria-label="Colores del administrador"></div>
     <div class="actions" style="margin-top:12px">
       <button type="button" id="icAdminThemeSave" class="green">Guardar colores del administrador</button>
@@ -2482,6 +2570,33 @@ const $ = id => document.getElementById(id);
 // Los dueños de negocios independientes editan su propio nombre en Configuración del negocio.
 const IC_DEFAULT_PLATFORM_TITLE = 'GESTIÓN DE INVENTARIO Y VENTAS';
 let icPlatformTitle = IC_DEFAULT_PLATFORM_TITLE;
+const IC_DEFAULT_PLATFORM_SUBTITLE = 'Gestión de inventario y ventas';
+let icPlatformSubtitle = IC_DEFAULT_PLATFORM_SUBTITLE;
+function icRenderPlatformSubtitle() {
+    document.querySelectorAll('[data-ic-platform-subtitle]').forEach(node => {
+        node.textContent = icPlatformSubtitle;
+    });
+    const input = $('icPlatformSubtitleInput');
+    if (input && document.activeElement !== input) input.value = icPlatformSubtitle;
+}
+async function icLoadPlatformSubtitle() {
+    if (!supabaseClient) return;
+    const status = $('icPlatformSubtitleStatus');
+    try {
+        const {data, error} = await supabaseClient.from('ic_platform_brand')
+            .select('platform_subtitle').eq('id', true).maybeSingle();
+        if (error) throw error;
+        icPlatformSubtitle = typeof data?.platform_subtitle === 'string' && data.platform_subtitle.trim()
+            ? data.platform_subtitle.trim() : IC_DEFAULT_PLATFORM_SUBTITLE;
+        icRenderPlatformSubtitle();
+        if (status) status.textContent = 'Subtítulo guardado en Supabase. Puedes editarlo cuando quieras.';
+    } catch (err) {
+        // Si aún falta el SQL nuevo, se muestra el subtítulo predeterminado sin bloquear el sistema.
+        console.info('Subtítulo de plataforma no disponible todavía:', err.message);
+        if (status) status.textContent = 'Ejecuta el SQL de subtítulo V7.1 para guardar el texto entre dispositivos.';
+        icRenderPlatformSubtitle();
+    }
+}
 function icRenderPlatformTitle() {
     document.querySelectorAll('[data-ic-platform-title]').forEach(node => {
         node.textContent = icPlatformTitle;
@@ -2597,6 +2712,7 @@ function resetMultiPilotState() {
     multiNewLogoData = null; multiRemoveExistingLogo = false; multiLogoProcessToken++;
     multiPilotEditId = null;
     multiCurrentUserId = null;
+    multiActiveEmail = '';
     multiSaleCart = []; multiSalePending = null; multiLastSale = null;
     multiSaleLastError = '';
     $('multiEmpresaMode').hidden = true;
@@ -2660,6 +2776,7 @@ async function enterMultiEmpresaPilot(user, memberships, fromLegacy = false) {
     multiPilotMemberships = memberships;
     multiPilotCompanyId = allowed[0].id;
     multiCurrentUserId = user.id;
+    multiActiveEmail = fromLegacy ? '' : String(user.email||'').trim().toLowerCase();
     multiPilotProducts = [];
     multiPilotEditId = null;
     $('login').hidden = true;
@@ -3377,8 +3494,61 @@ const MULTI_UI_THEMES = Object.freeze({
  esmeralda:{label:'Verde esmeralda',bg:'#082922',panel:'#0c4535',side:'#0a342a',primary:'#37edab',secondary:'#b1fce4',text:'#f1fff9',muted:'#caecde'},
  arena:{label:'Arena cálida',bg:'#f9f4e8',panel:'#ffffff',side:'#efe5d1',primary:'#80551e',secondary:'#7a5f42',text:'#28221a',muted:'#594b3a'},
  vino:{label:'Vino elegante',bg:'#220e1a',panel:'#3a1b2b',side:'#2d1222',primary:'#e98fae',secondary:'#edc0d1',text:'#fff5f7',muted:'#e7c5d1'},
- oceano:{label:'Océano profundo',bg:'#061a28',panel:'#112c3b',side:'#0a2434',primary:'#63cbe8',secondary:'#91dfeb',text:'#f2fcff',muted:'#bed9e3'}
+ oceano:{label:'Océano profundo',bg:'#061a28',panel:'#112c3b',side:'#0a2434',primary:'#63cbe8',secondary:'#91dfeb',text:'#f2fcff',muted:'#bed9e3'},
+ logo_claro:{label:'Verde logo claro',bg:'#edf8f2',panel:'#ffffff',side:'#dff3e8',primary:'#087745',secondary:'#22aa72',text:'#143c2c',muted:'#426c59'}
 });
+let multiActiveEmail='';
+
+// V7.1: la pantalla de acceso general es pública. Los temas por negocio son privados;
+// solo mostramos uno antes de autenticar si esa cuenta ya lo usó EN este navegador.
+const IC_LOGIN_THEME_CACHE_PREFIX='ic_login_theme_v71_';
+function icThemeAccountKey(email){
+ let hash=2166136261;
+ for (const c of String(email||'').trim().toLowerCase()) { hash ^= c.charCodeAt(0); hash=Math.imul(hash,16777619); }
+ return IC_LOGIN_THEME_CACHE_PREFIX+(hash>>>0).toString(16);
+}
+function icCacheBusinessTheme(themeKey){
+ if(multiPilotFromLegacy || !multiCurrentUserId || !multiActiveEmail || !MULTI_UI_THEMES[themeKey])return;
+ try {localStorage.setItem(icThemeAccountKey(multiActiveEmail),themeKey);} catch(_){}
+ icLoginThemeApply();
+}
+let icGeneralThemeSaved='nexus';
+let icGeneralThemeLoaded=false;
+function icLoginThemeApply(){
+ const login=$('login');
+ if(!login) return;
+ let key=icGeneralThemeSaved;
+ const entered=String($('username')?.value||'').trim().toLowerCase();
+ if(entered && entered.includes('@')){
+   try { const cached=localStorage.getItem(icThemeAccountKey(entered));
+     if(Object.prototype.hasOwnProperty.call(MULTI_UI_THEMES,cached)) key=cached;
+   } catch(_){}
+ }
+ const theme=MULTI_UI_THEMES[key]||MULTI_UI_THEMES.nexus;
+ login.dataset.icLoginTheme=key;
+ for(const field of ['bg','panel','side','primary','secondary','text','muted'])
+   login.style.setProperty('--ic-login-'+field,theme[field]);
+ login.style.setProperty('--ic-login-on-primary',icThemeContrast(theme.primary));
+ login.style.setProperty('--ic-login-color-scheme', ['blanco','arena','logo_claro'].includes(key)?'light':'dark');
+}
+async function icLoadGeneralTheme(){
+ if(!supabaseClient){icLoginThemeApply();return;}
+ try {
+   const {data,error}=await supabaseClient.from('ic_platform_brand').select('login_theme').eq('id',true).maybeSingle();
+   if(error) throw error;
+   icGeneralThemeSaved=Object.prototype.hasOwnProperty.call(MULTI_UI_THEMES,data?.login_theme)?data.login_theme:'nexus';
+   icGeneralThemeLoaded=true;
+   icLoginThemeApply();
+   if(isAdminRole())icAdminThemeApplyForRole();
+ }catch(e){
+   console.info('Tema general: ejecuta el SQL V7.1 del tema compartido:',e.message);
+   icLoginThemeApply();
+   const status=$('icAdminThemeStatus');
+   if(status && !isAdminRole())status.textContent='Falta activar el tema global con el SQL adjunto.';
+ }
+}
+$('username').addEventListener('input',icLoginThemeApply);
+
 let multiThemeSaved='nexus';
 let multiThemeDraft='nexus';
 let multiThemeRequest=0;
@@ -3419,6 +3589,7 @@ async function multiThemeLoad(){
   if(request!==multiThemeRequest||company!==multiPilotCompanyId) return;
   const key=data?.tema in MULTI_UI_THEMES?data.tema:'nexus';
   multiThemeSaved=key;multiThemeDraft=key;multiThemePaint(key);
+  icCacheBusinessTheme(key);
   $('multiThemeStatus').textContent='Colores actuales: '+MULTI_UI_THEMES[key].label+'.';
  }catch(e){
   if(request!==multiThemeRequest||company!==multiPilotCompanyId) return;
@@ -3433,7 +3604,8 @@ $('multiThemeSave').addEventListener('click',async()=>{
   const {error}=await supabaseClient.rpc('multi_guardar_tema_ui',{p_empresa_id:company,p_tema:key});
   if(error) throw error;
   if(company!==multiPilotCompanyId) throw new Error('Cambió la empresa; abre otra vez Configuración.');
-  multiThemeSaved=key;$('multiThemeStatus').textContent='Colores guardados para esta empresa. También los verán sus trabajadores al ingresar.';
+  multiThemeSaved=key;icCacheBusinessTheme(key);
+  $('multiThemeStatus').textContent='Colores guardados para esta empresa. Sus trabajadores los verán en el panel y, en este navegador, al escribir su correo de acceso.';
  }catch(e){$('multiThemeStatus').textContent='No se guardó en Supabase: '+e.message;}
  finally{button.disabled=false;}
 });
@@ -3483,11 +3655,11 @@ function icAdminThemeApplyForRole(){
   return;
  }
  editor.hidden=false;
- const key=icAdminThemeStored();
+ const key=icGeneralThemeLoaded?icGeneralThemeSaved:icAdminThemeStored();
  icAdminThemeSaved=key in MULTI_UI_THEMES?key:'nexus';
  icAdminThemeDraft=icAdminThemeSaved;
  icAdminThemePaint(icAdminThemeSaved);
- $('icAdminThemeStatus').textContent='Tema actual: '+MULTI_UI_THEMES[icAdminThemeSaved].label+'.';
+ $('icAdminThemeStatus').textContent='Tema actual: '+MULTI_UI_THEMES[icAdminThemeSaved].label+(icGeneralThemeLoaded?' (compartido con el acceso).':'. Ejecuta el SQL para compartirlo con el acceso.');
 }
 function icAdminThemeInit(){
  const root=$('icAdminThemeOptions');
@@ -3508,12 +3680,21 @@ function icAdminThemeInit(){
  }
 }
 icAdminThemeInit();
-$('icAdminThemeSave').addEventListener('click',()=>{
- if(!isAdminRole())return;
- try{localStorage.setItem(icAdminThemeStorageKey(),icAdminThemeDraft);}
- catch(e){$('icAdminThemeStatus').textContent='El navegador no permitió guardar el color: '+e.message;return;}
- icAdminThemeSaved=icAdminThemeDraft;
- $('icAdminThemeStatus').textContent='Colores guardados en este dispositivo para el administrador.';
+$('icAdminThemeSave').addEventListener('click',async()=>{
+ if(!isAdminRole() || !supabaseClient)return;
+ const button=$('icAdminThemeSave'),status=$('icAdminThemeStatus');
+ button.disabled=true;status.textContent='Guardando tema general en Supabase…';
+ try {
+   const {data,error}=await supabaseClient.rpc('ic_guardar_tema_general',{p_tema:icAdminThemeDraft});
+   if(error)throw error;
+   icAdminThemeSaved=Object.prototype.hasOwnProperty.call(MULTI_UI_THEMES,data)?data:icAdminThemeDraft;
+   icGeneralThemeSaved=icAdminThemeSaved;
+   icGeneralThemeLoaded=true;
+   try {localStorage.setItem(icAdminThemeStorageKey(),icAdminThemeSaved);} catch(_){}
+   icLoginThemeApply();
+   status.textContent='Tema guardado en Supabase: el acceso general y el panel de administrador usarán estos colores. Cada negocio conserva su tema.';
+ }catch(e){status.textContent='No se guardó el tema general: '+e.message+'. Ejecuta el SQL de temas V7.1.';}
+ finally {button.disabled=false;}
 });
 $('icAdminThemeCancel').addEventListener('click',()=>{
  if(!isAdminRole())return;
@@ -3763,6 +3944,7 @@ function showLoginScreen(message = '') {
     $('app').hidden = true;
     $('authLoading').hidden = true;
     $('login').hidden = false;
+    icLoginThemeApply();
     $('inventoryNav').hidden = true;
     $('inventoryQuick').hidden = true;
     $('workersNav').hidden = true;
@@ -5711,7 +5893,12 @@ function cleanBusinessString(value, max = 250) {
 function applyBusinessBrand() {
     const name = businessSettings.name || DEFAULT_BUSINESS_SETTINGS.name;
     icRenderPlatformTitle();
-    document.querySelector('.login-brand .muted').textContent = businessSettings.slogan || DEFAULT_BUSINESS_SETTINGS.slogan;
+    const sloganNode = document.querySelector('.login-brand .ic-login-business-slogan');
+    if (sloganNode) {
+        const slogan = (businessSettings.slogan || '').trim();
+        sloganNode.textContent = slogan;
+        sloganNode.hidden = !slogan || slogan === DEFAULT_BUSINESS_SETTINGS.slogan;
+    }
     if (currentRole) $('currentRole').textContent = icPlatformTitle + ' · ' + (isAdminRole() ? 'ADMINISTRADOR' : 'TRABAJADOR');
     renderSupportHelp();
 }
@@ -6251,9 +6438,37 @@ $('icPlatformNameSave').addEventListener('click', async () => {
         status.textContent = 'No se pudo guardar: ' + err.message + '. Si aún no ejecutaste el SQL adjunto, aplícalo una sola vez en Supabase.';
     } finally {button.disabled = false;}
 });
-icRenderPlatformTitle();
-icLoadPlatformTitle();
-icLoadGlobalLogo();
+ $('icPlatformSubtitleSave').addEventListener('click', async () => {
+     const status = $('icPlatformSubtitleStatus');
+     if (!isAdminRole() || !supabaseClient) {
+         status.textContent = 'Solo el administrador general aprobado puede cambiar el subtítulo global.';
+         return;
+     }
+     const subtitle = $('icPlatformSubtitleInput').value.trim().replace(/\s+/g, ' ');
+     if (subtitle.length < 3 || subtitle.length > 100) {
+         status.textContent = 'Escribe un subtítulo de 3 a 100 caracteres.';
+         return;
+     }
+     const button = $('icPlatformSubtitleSave');
+     button.disabled = true;
+     status.textContent = 'Guardando subtítulo en Supabase…';
+     try {
+         const {data, error} = await supabaseClient.rpc('ic_guardar_subtitulo_general', {p_subtitulo: subtitle});
+         if (error) throw error;
+         icPlatformSubtitle = typeof data === 'string' && data.trim() ? data.trim() : subtitle;
+         icRenderPlatformSubtitle();
+         status.textContent = 'Subtítulo actualizado en el acceso y en todos los paneles.';
+     } catch (err) {
+         status.textContent = 'No se pudo guardar: ' + err.message + '. Ejecuta el SQL de subtítulo V7.1 adjunto.';
+     } finally { button.disabled = false; }
+ });
+ icRenderPlatformTitle();
+ icRenderPlatformSubtitle();
+ icLoadPlatformTitle();
+ icLoadPlatformSubtitle();
+ icLoadGlobalLogo();
+ icLoginThemeApply();
+ icLoadGeneralTheme();
 </script>
 </body>
 </html>
